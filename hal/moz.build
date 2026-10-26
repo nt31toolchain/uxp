@@ -38,8 +38,12 @@ elif CONFIG['OS_TARGET'] == 'WINNT':
         'fallback/FallbackMemory.cpp',
         'fallback/FallbackPower.cpp',
         'fallback/FallbackScreenConfiguration.cpp',
-        'windows/WindowsSensor.cpp',
     ]
+    # Windows NT 3.x (MOZ_NT3_SDK) has no sensor interface.
+    if CONFIG['MOZ_NT3_SDK']:
+        UNIFIED_SOURCES += ['fallback/FallbackSensor.cpp']
+    else:
+        UNIFIED_SOURCES += ['windows/WindowsSensor.cpp']
 elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':
     UNIFIED_SOURCES += [
         'fallback/FallbackAlarm.cpp',

@@ -12,9 +12,9 @@
 
 #include "jstypes.h"
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(pid_t)
 typedef int pid_t;
-#else
+#elif !defined(_MSC_VER)
 #include <unistd.h>
 #endif
 

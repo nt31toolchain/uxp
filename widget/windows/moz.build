@@ -23,15 +23,12 @@ EXPORTS.mozilla.widget += [
 ]
 
 UNIFIED_SOURCES += [
-    'AudioSession.cpp',
     'CompositorWidgetChild.cpp',
     'CompositorWidgetParent.cpp',
     'GfxInfo.cpp',
     'IEnumFE.cpp',
     'IMMHandler.cpp',
-    'InkCollector.cpp',
     'InProcessWinCompositorWidget.cpp',
-    'JumpListItem.cpp',
     'KeyboardLayout.cpp',
     'nsAppShell.cpp',
     'nsClipboard.cpp',
@@ -54,28 +51,47 @@ UNIFIED_SOURCES += [
     'nsWindowDbg.cpp',
     'nsWindowGfx.cpp',
     'nsWinGesture.cpp',
-    'TaskbarPreview.cpp',
-    'TaskbarPreviewButton.cpp',
-    'TaskbarTabPreview.cpp',
-    'TaskbarWindowPreview.cpp',
     'WidgetTraceEvent.cpp',
     'WindowHook.cpp',
     'WinIMEHandler.cpp',
-    'WinTaskbar.cpp',
     'WinTextEventDispatcherListener.cpp',
     'WinUtils.cpp',
 ]
 
 # The following files cannot be built in unified mode because of name clashes.
 SOURCES += [
-    'JumpListBuilder.cpp',
     'nsBidiKeyboard.cpp',
-    'nsFilePicker.cpp',
     'nsWidgetFactory.cpp',
     'WinCompositorWidget.cpp',
-    'WindowsUIUtils.cpp',
     'WinMouseScrollHandler.cpp',
 ]
+
+# Not for Windows NT 3.x: taskbar previews, jump lists, ink input, audio
+# sessions; the file dialog of Windows Vista (a file dialog on the common
+# dialogs is in its place).
+if CONFIG['MOZ_NT3_SDK']:
+    UNIFIED_SOURCES += [
+        'AudioSessionNT3.cpp',
+    ]
+    SOURCES += [
+        'nsFilePickerNT3.cpp',
+    ]
+else:
+    UNIFIED_SOURCES += [
+        'AudioSession.cpp',
+        'InkCollector.cpp',
+        'JumpListItem.cpp',
+        'TaskbarPreview.cpp',
+        'TaskbarPreviewButton.cpp',
+        'TaskbarTabPreview.cpp',
+        'TaskbarWindowPreview.cpp',
+        'WinTaskbar.cpp',
+    ]
+    SOURCES += [
+        'JumpListBuilder.cpp',
+        'nsFilePicker.cpp',
+        'WindowsUIUtils.cpp',
+    ]
 
 if CONFIG['NS_PRINTING']:
     UNIFIED_SOURCES += [

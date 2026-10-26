@@ -97,7 +97,9 @@
 #include <intrin.h>
 #include <math.h>
 #include "cairo/cairo-features.h"
+#ifndef __NT31_SDK__
 #include "mozilla/mscom/MainThreadRuntime.h"
+#endif
 #include "mozilla/widget/AudioSession.h"
 
 #ifndef PROCESS_DEP_ENABLE
@@ -148,8 +150,10 @@
 #include <process.h>
 #include <shlobj.h>
 #include "nsThreadUtils.h"
+#ifndef __NT31_SDK__
 #include <comdef.h>
 #include <wbemidl.h>
+#endif
 #include "WinUtils.h"
 #endif
 
@@ -3859,7 +3863,7 @@ XREMain::XRE_main(int argc, char* argv[], const nsXREAppData* aAppData)
 
   mozilla::IOInterposerInit ioInterposerGuard;
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   // Some COM settings are global to the process and must be set before any non-
   // trivial COM is run in the application. Since these settings may affect
   // stability, we should instantiate COM ASAP so that we can ensure that these
@@ -4120,8 +4124,10 @@ SetupErrorHandling(const char* progname)
   if (_SetProcessDEPPolicy) {
     _SetProcessDEPPolicy(PROCESS_DEP_ENABLE);
   } else {
+#ifndef __NT31_SDK__
     // Running without DEP is unsafe.
     MOZ_CRASH("DEP unavailable -- unsupported configuration");
+#endif
   }
 #endif
 

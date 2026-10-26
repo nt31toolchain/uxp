@@ -5,7 +5,7 @@
 
 #include "PDMFactory.h"
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "WMFDecoderModule.h"
 
 #endif
@@ -51,7 +51,7 @@ class PDMFactoryImpl final {
 public:
   PDMFactoryImpl()
   {
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
     WMFDecoderModule::Init();
 #endif
 #ifdef MOZ_APPLEMEDIA
@@ -342,7 +342,7 @@ PDMFactory::CreatePDMs()
     return;
   }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   if (MediaPrefs::PDMWMFEnabled()) {
     m = new WMFDecoderModule();
     RefPtr<PlatformDecoderModule> remote = new dom::RemoteDecoderModule(m);

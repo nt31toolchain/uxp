@@ -6,7 +6,7 @@
 #ifndef mozilla_windowsdllblocklist_h
 #define mozilla_windowsdllblocklist_h
 
-#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64)) && !defined(__NT31_SDK__)
 
 #include <windows.h>
 #include "mozilla/GuardObjects.h"

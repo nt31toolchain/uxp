@@ -667,6 +667,10 @@ else:
             'icui18n',
             'icuuc',
         ]
+    else:
+        USE_LIBS += [
+            'icu',
+        ]
 
 # Explicitly enable WPO and LTCG in MSVC, and deunify sources if
 # we're doing LTO

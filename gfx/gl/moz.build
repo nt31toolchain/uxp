@@ -5,7 +5,8 @@
 
 gl_provider = 'Null'
 
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+# Windows NT 3.x (MOZ_NT3_SDK): no OpenGL context for the compositor.
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     gl_provider = 'WGL'
 elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':
     gl_provider = 'CGL'
@@ -68,7 +69,7 @@ if CONFIG['MOZ_X11']:
     ]
 
 # Win32 is a special snowflake, for ANGLE
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     EXPORTS += [
         'GLContextWGL.h',
         'SharedSurfaceANGLE.h', # Needs <windows.h> for `HANDLE`.
@@ -120,6 +121,12 @@ if CONFIG['MOZ_X11'] and gl_provider == 'GLX':
     ]
     EXPORTS += [
         'SharedSurfaceGLX.h'
+    ]
+
+# Windows NT 3.x (MOZ_NT3_SDK): the provider that gives no context.
+if CONFIG['MOZ_NT3_SDK']:
+    UNIFIED_SOURCES += [
+        'GLContextProviderNull.cpp',
     ]
 
 UNIFIED_SOURCES += [

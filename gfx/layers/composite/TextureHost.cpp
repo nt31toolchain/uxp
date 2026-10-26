@@ -209,7 +209,7 @@ TextureHost::Create(const SurfaceDescriptor& aDesc,
     }
 #endif
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
     case SurfaceDescriptor::TSurfaceDescriptorD3D10:
     case SurfaceDescriptor::TSurfaceDescriptorDXGIYCbCr:
       return CreateTextureHostD3D11(aDesc, aDeallocator, aFlags);

@@ -3426,6 +3426,216 @@ static void DrawMenuImage(HDC hdc, const RECT& rc, int32_t aComponent, uint32_t 
   }
 }
 
+#ifdef __NT31_SDK__
+// The controls of Windows NT 3.x; DrawFrameControl and DrawEdge give the
+// look of Windows 95.
+static bool
+HasLookOfNT3()
+{
+  return LOBYTE(LOWORD(::GetVersion())) < 4;
+}
+
+static void FillNT3(HDC aDC, int aLeft, int aTop, int aRight, int aBottom, int aColor);
+static void FrameNT3(HDC aDC, const RECT& aRect);
+
+static bool
+DrawScrollButtonNT3(HDC aDC, const RECT& aRect, uint8_t aWidgetType, UINT aState)
+{
+  // OBM_UPARROW, OBM_DNARROW, OBM_RGARROW, OBM_LFARROW; the pressed ones
+  // are 10 below, the inactive ones 16 below. OBM_COMBO has one state.
+  static const int kBitmaps[] = { 32753, 32752, 32751, 32750 };
+  const int kComboBitmap = 32738;
+  int index;
+  switch (aWidgetType) {
+    case NS_THEME_SPINNER_UPBUTTON:
+    case NS_THEME_SCROLLBARBUTTON_UP: index = 0; break;
+    case NS_THEME_SPINNER_DOWNBUTTON:
+    case NS_THEME_SCROLLBARBUTTON_DOWN: index = 1; break;
+    case NS_THEME_SCROLLBARBUTTON_RIGHT: index = 2; break;
+    case NS_THEME_SCROLLBARBUTTON_LEFT: index = 3; break;
+    case NS_THEME_MENULIST_BUTTON: index = -1; break;
+    default: return false;
+  }
+  int id = kComboBitmap;
+  if (index >= 0) {
+    id = kBitmaps[index];
+    if (aState & DFCS_INACTIVE) {
+      id -= 16;
+    } else if (aState & DFCS_PUSHED) {
+      id -= 10;
+    }
+  }
+  HBITMAP bitmap = ::LoadBitmapW(nullptr, MAKEINTRESOURCEW(id));
+  if (!bitmap) {
+    return false;
+  }
+  BITMAP size;
+  HDC memory = ::CreateCompatibleDC(aDC);
+  bool drawn = false;
+  if (memory && index < 0 && ::GetObjectW(bitmap, sizeof(size), &size)) {
+    // The button of a drop-down list: a frame with the picture in it.
+    HGDIOBJ previous = ::SelectObject(memory, bitmap);
+    ::FillRect(aDC, &aRect, (HBRUSH) (COLOR_WINDOW + 1));
+    FrameNT3(aDC, aRect);
+    int width = std::min<int>(size.bmWidth, aRect.right - aRect.left - 2);
+    int height = std::min<int>(size.bmHeight, aRect.bottom - aRect.top - 2);
+    drawn = ::BitBlt(aDC,
+                     aRect.left + (aRect.right - aRect.left - width) / 2,
+                     aRect.top + (aRect.bottom - aRect.top - height) / 2,
+                     width, height, memory,
+                     (size.bmWidth - width) / 2, (size.bmHeight - height) / 2,
+                     SRCCOPY) != 0;
+    ::SelectObject(memory, previous);
+  } else if (memory && ::GetObjectW(bitmap, sizeof(size), &size)) {
+    HGDIOBJ previous = ::SelectObject(memory, bitmap);
+    drawn = ::StretchBlt(aDC, aRect.left, aRect.top, aRect.right - aRect.left,
+                         aRect.bottom - aRect.top, memory, 0, 0, size.bmWidth,
+                         size.bmHeight, SRCCOPY) != 0;
+    ::SelectObject(memory, previous);
+  }
+  if (memory) {
+    ::DeleteDC(memory);
+  }
+  ::DeleteObject(bitmap);
+  return drawn;
+}
+
+static void
+FillNT3(HDC aDC, int aLeft, int aTop, int aRight, int aBottom, int aColor)
+{
+  RECT rect = { aLeft, aTop, aRight, aBottom };
+  ::FillRect(aDC, &rect, (HBRUSH) (INT_PTR) (aColor + 1));
+}
+
+static void
+FrameNT3(HDC aDC, const RECT& aRect)
+{
+  FillNT3(aDC, aRect.left, aRect.top, aRect.right, aRect.top + 1, COLOR_WINDOWFRAME);
+  FillNT3(aDC, aRect.left, aRect.bottom - 1, aRect.right, aRect.bottom, COLOR_WINDOWFRAME);
+  FillNT3(aDC, aRect.left, aRect.top, aRect.left + 1, aRect.bottom, COLOR_WINDOWFRAME);
+  FillNT3(aDC, aRect.right - 1, aRect.top, aRect.right, aRect.bottom, COLOR_WINDOWFRAME);
+}
+
+static void
+DrawButtonNT3(HDC aDC, const RECT& aRect, bool aDefault, bool aPushed)
+{
+  RECT r = aRect;
+  // The frame; a default button has two lines. The corners stay open.
+  int frame = aDefault ? 2 : 1;
+  FillNT3(aDC, r.left + 1, r.top, r.right - 1, r.top + frame, COLOR_WINDOWFRAME);
+  FillNT3(aDC, r.left + 1, r.bottom - frame, r.right - 1, r.bottom, COLOR_WINDOWFRAME);
+  FillNT3(aDC, r.left, r.top + 1, r.left + frame, r.bottom - 1, COLOR_WINDOWFRAME);
+  FillNT3(aDC, r.right - frame, r.top + 1, r.right, r.bottom - 1, COLOR_WINDOWFRAME);
+  ::InflateRect(&r, -frame, -frame);
+  ::FillRect(aDC, &r, (HBRUSH) (COLOR_BTNFACE + 1));
+  if (aPushed) {
+    FillNT3(aDC, r.left, r.top, r.right, r.top + 1, COLOR_BTNSHADOW);
+    FillNT3(aDC, r.left, r.top, r.left + 1, r.bottom, COLOR_BTNSHADOW);
+    return;
+  }
+  FillNT3(aDC, r.left, r.top, r.right - 1, r.top + 1, COLOR_BTNHIGHLIGHT);
+  FillNT3(aDC, r.left, r.top, r.left + 1, r.bottom - 1, COLOR_BTNHIGHLIGHT);
+  FillNT3(aDC, r.left, r.bottom - 1, r.right, r.bottom, COLOR_BTNSHADOW);
+  FillNT3(aDC, r.left + 1, r.bottom - 2, r.right, r.bottom - 1, COLOR_BTNSHADOW);
+  FillNT3(aDC, r.right - 1, r.top, r.right, r.bottom, COLOR_BTNSHADOW);
+  FillNT3(aDC, r.right - 2, r.top + 1, r.right - 1, r.bottom, COLOR_BTNSHADOW);
+}
+
+// OBM_CHECKBOXES has three rows (check box, radio button, check box with
+// three states) of four pictures (off, on, off and pressed, on and pressed).
+static bool
+DrawCheckOrRadioNT3(HDC aDC, const RECT& aRect, UINT aState)
+{
+  HBITMAP bitmap = ::LoadBitmapW(nullptr, MAKEINTRESOURCEW(32759));
+  if (!bitmap) {
+    return false;
+  }
+  BITMAP size;
+  HDC memory = ::CreateCompatibleDC(aDC);
+  bool drawn = false;
+  if (memory && ::GetObjectW(bitmap, sizeof(size), &size)) {
+    int width = size.bmWidth / 4;
+    int height = size.bmHeight / 3;
+    int row = 0;
+    if (aState & DFCS_BUTTON3STATE) {
+      row = 2;
+    } else if (aState & DFCS_BUTTONRADIO) {
+      row = 1;
+    }
+    int column = ((aState & DFCS_CHECKED) ? 1 : 0) + ((aState & DFCS_PUSHED) ? 2 : 0);
+    HGDIOBJ previous = ::SelectObject(memory, bitmap);
+    drawn = ::BitBlt(aDC,
+                     aRect.left + (aRect.right - aRect.left - width) / 2,
+                     aRect.top + (aRect.bottom - aRect.top - height) / 2,
+                     width, height, memory, column * width, row * height,
+                     SRCCOPY) != 0;
+    ::SelectObject(memory, previous);
+  }
+  if (memory) {
+    ::DeleteDC(memory);
+  }
+  ::DeleteObject(bitmap);
+  return drawn;
+}
+
+static void
+DrawFieldNT3(HDC aDC, const RECT& aRect, int aColor)
+{
+  ::FillRect(aDC, &aRect, (HBRUSH) (INT_PTR) (aColor + 1));
+  FrameNT3(aDC, aRect);
+}
+
+static void
+DrawTabNT3(HDC aDC, const RECT& aRect, bool aBottom, bool aSelected)
+{
+  RECT r = aRect;
+  ::FillRect(aDC, &r, (HBRUSH) (INT_PTR) ((aSelected ? COLOR_WINDOW : COLOR_BTNFACE) + 1));
+  FillNT3(aDC, r.left, r.top, r.left + 1, r.bottom, COLOR_WINDOWFRAME);
+  FillNT3(aDC, r.right - 1, r.top, r.right, r.bottom, COLOR_WINDOWFRAME);
+  if (aBottom) {
+    FillNT3(aDC, r.left, r.bottom - 1, r.right, r.bottom, COLOR_WINDOWFRAME);
+    if (!aSelected) {
+      FillNT3(aDC, r.left, r.top, r.right, r.top + 1, COLOR_WINDOWFRAME);
+    }
+  } else {
+    FillNT3(aDC, r.left, r.top, r.right, r.top + 1, COLOR_WINDOWFRAME);
+    if (!aSelected) {
+      FillNT3(aDC, r.left, r.bottom - 1, r.right, r.bottom, COLOR_WINDOWFRAME);
+    }
+  }
+}
+
+static void
+DrawScrollThumbNT3(HDC aDC, const RECT& aRect)
+{
+  RECT inner = aRect;
+  ::FillRect(aDC, &inner, (HBRUSH) (COLOR_BTNFACE + 1));
+  FrameNT3(aDC, inner);
+  ::InflateRect(&inner, -1, -1);
+  ::DrawEdge(aDC, &inner, BDR_RAISEDINNER, BF_RECT);
+}
+
+static void
+DrawScrollTrackNT3(HDC aDC, const RECT& aRect, bool aVertical)
+{
+  RECT line = aRect;
+  ::FillRect(aDC, &aRect, (HBRUSH) (COLOR_SCROLLBAR + 1));
+  // The lines along the track, as the frame of the arrows.
+  if (aVertical) {
+    line.right = line.left + 1;
+    ::FillRect(aDC, &line, (HBRUSH) (COLOR_WINDOWFRAME + 1));
+    line.right = aRect.right;
+    line.left = line.right - 1;
+  } else {
+    line.bottom = line.top + 1;
+    ::FillRect(aDC, &line, (HBRUSH) (COLOR_WINDOWFRAME + 1));
+    line.bottom = aRect.bottom;
+    line.top = line.bottom - 1;
+  }
+  ::FillRect(aDC, &line, (HBRUSH) (COLOR_WINDOWFRAME + 1));
+}
+#endif
+
 void nsNativeThemeWin::DrawCheckedRect(HDC hdc, const RECT& rc, int32_t fore, int32_t back,
                                        HBRUSH defaultBack)
 {
@@ -3499,6 +3709,13 @@ RENDER_AGAIN:
   switch (aWidgetType) { 
     // Draw button
     case NS_THEME_BUTTON: {
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawButtonNT3(hdc, widgetRect, focused,
+                      (state & (DFCS_PUSHED | DFCS_CHECKED)) != 0);
+        break;
+      }
+#endif
       if (focused) {
         // draw dark button focus border first
         HBRUSH brush;        
@@ -3521,6 +3738,15 @@ RENDER_AGAIN:
     case NS_THEME_MENULIST_BUTTON:
     case NS_THEME_RESIZER: {
       int32_t oldTA;
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3() &&
+          (((aWidgetType == NS_THEME_CHECKBOX ||
+             aWidgetType == NS_THEME_RADIO) &&
+            DrawCheckOrRadioNT3(hdc, widgetRect, state)) ||
+           DrawScrollButtonNT3(hdc, widgetRect, aWidgetType, state))) {
+        break;
+      }
+#endif
       // setup DC to make DrawFrameControl draw correctly
       oldTA = ::SetTextAlign(hdc, TA_TOP | TA_LEFT | TA_NOUPDATECP);
       ::DrawFrameControl(hdc, &widgetRect, part, state);
@@ -3534,9 +3760,15 @@ RENDER_AGAIN:
     case NS_THEME_LISTBOX:
     case NS_THEME_MENULIST:
     case NS_THEME_MENULIST_TEXTFIELD: {
+      EventStates eventState = GetContentState(aFrame, aWidgetType);
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawFieldNT3(hdc, widgetRect, COLOR_WINDOW);
+        break;
+      }
+#endif
       // Draw inset edge
       ::DrawEdge(hdc, &widgetRect, EDGE_SUNKEN, BF_RECT | BF_ADJUST);
-      EventStates eventState = GetContentState(aFrame, aWidgetType);
 
       // Fill in background
       if (IsDisabled(aFrame, eventState) ||
@@ -3549,6 +3781,12 @@ RENDER_AGAIN:
       break;
     }
     case NS_THEME_TREEVIEW: {
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawFieldNT3(hdc, widgetRect, COLOR_WINDOW);
+        break;
+      }
+#endif
       // Draw inset edge
       ::DrawEdge(hdc, &widgetRect, EDGE_SUNKEN, BF_RECT | BF_ADJUST);
 
@@ -3565,12 +3803,24 @@ RENDER_AGAIN:
 
       break;
     case NS_THEME_GROUPBOX:
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawFieldNT3(hdc, widgetRect, COLOR_WINDOW);
+        break;
+      }
+#endif
       ::DrawEdge(hdc, &widgetRect, EDGE_ETCHED, BF_RECT | BF_ADJUST);
       ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_BTNFACE+1));
       break;
     // Draw 3D face background controls
     case NS_THEME_PROGRESSBAR:
     case NS_THEME_PROGRESSBAR_VERTICAL:
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawFieldNT3(hdc, widgetRect, COLOR_WINDOW);
+        break;
+      }
+#endif
       // Draw 3D border
       ::DrawEdge(hdc, &widgetRect, BDR_SUNKENOUTER, BF_RECT | BF_MIDDLE);
       InflateRect(&widgetRect, -1, -1);
@@ -3578,6 +3828,12 @@ RENDER_AGAIN:
     case NS_THEME_TABPANEL:
     case NS_THEME_STATUSBAR:
     case NS_THEME_RESIZERPANEL: {
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3() && aWidgetType == NS_THEME_TABPANEL) {
+        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_WINDOW+1));
+        break;
+      }
+#endif
       ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_BTNFACE+1));
 
       break;
@@ -3594,6 +3850,12 @@ RENDER_AGAIN:
     // Draw scrollbar thumb
     case NS_THEME_SCROLLBARTHUMB_VERTICAL:
     case NS_THEME_SCROLLBARTHUMB_HORIZONTAL:
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawScrollThumbNT3(hdc, widgetRect);
+        break;
+      }
+#endif
       ::DrawEdge(hdc, &widgetRect, EDGE_RAISED, BF_RECT | BF_MIDDLE);
 
       break;
@@ -3618,6 +3880,13 @@ RENDER_AGAIN:
       // depending on whether these are equal
       DWORD color3D, colorScrollbar, colorWindow;
 
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawScrollTrackNT3(hdc, widgetRect,
+                           aWidgetType == NS_THEME_SCROLLBAR_VERTICAL);
+        break;
+      }
+#endif
       color3D = ::GetSysColor(COLOR_3DFACE);      
       colorWindow = ::GetSysColor(COLOR_WINDOW);
       colorScrollbar = ::GetSysColor(COLOR_SCROLLBAR);
@@ -3694,6 +3963,12 @@ RENDER_AGAIN:
 
     // Draw Tab
     case NS_THEME_TAB: {
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        DrawTabNT3(hdc, widgetRect, IsBottomTab(aFrame), IsSelectedTab(aFrame));
+        break;
+      }
+#endif
       DrawTab(hdc, widgetRect,
         IsBottomTab(aFrame) ? BF_BOTTOM : BF_TOP, 
         IsSelectedTab(aFrame),
@@ -3703,6 +3978,18 @@ RENDER_AGAIN:
       break;
     }
     case NS_THEME_TABPANELS:
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_WINDOW+1));
+        FillNT3(hdc, widgetRect.left, widgetRect.top, widgetRect.left + 1,
+                widgetRect.bottom, COLOR_WINDOWFRAME);
+        FillNT3(hdc, widgetRect.right - 1, widgetRect.top, widgetRect.right,
+                widgetRect.bottom, COLOR_WINDOWFRAME);
+        FillNT3(hdc, widgetRect.left, widgetRect.bottom - 1, widgetRect.right,
+                widgetRect.bottom, COLOR_WINDOWFRAME);
+        break;
+      }
+#endif
       ::DrawEdge(hdc, &widgetRect, EDGE_RAISED, BF_SOFT | BF_MIDDLE |
           BF_LEFT | BF_RIGHT | BF_BOTTOM);
 
@@ -3725,6 +4012,14 @@ RENDER_AGAIN:
           ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_MENUHILIGHT+1));
           ::FrameRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
         }
+#ifdef __NT31_SDK__
+      } else if (HasLookOfNT3()) {
+        // A selected name in the menu bar has the selection colours.
+        if ((state & DFCS_INACTIVE) == 0 &&
+            (state & (DFCS_HOT | DFCS_PUSHED)) != 0) {
+          ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_HIGHLIGHT+1));
+        }
+#endif
       } else {
         if (part == 1) {
           if ((state & DFCS_INACTIVE) == 0) {
@@ -3771,6 +4066,12 @@ RENDER_AGAIN:
       widgetRect.top += 4;
       // Our rectangles are 1 pixel high (see border size in menu.css)
       widgetRect.bottom = widgetRect.top+1;
+#ifdef __NT31_SDK__
+      if (HasLookOfNT3()) {
+        ::FillRect(hdc, &widgetRect, (HBRUSH)(COLOR_WINDOWFRAME+1));
+        break;
+      }
+#endif
       ::FillRect(hdc, &widgetRect, (HBRUSH)(COLOR_3DSHADOW+1));
       widgetRect.top++;
       widgetRect.bottom++;

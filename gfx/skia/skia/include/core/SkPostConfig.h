@@ -86,7 +86,9 @@
     #endif
 #endif
 
-#if defined(_MSC_VER) && SK_CPU_SSE_LEVEL >= SK_CPU_SSE_LEVEL_SSE2
+// Not for Windows NT 3.x: only some files of that build have SSE2 options,
+// and the calling convention must be the same in all files.
+#if defined(_MSC_VER) && SK_CPU_SSE_LEVEL >= SK_CPU_SSE_LEVEL_SSE2 && !defined(__NT31_SDK__)
     #define SK_VECTORCALL __vectorcall
 #elif defined(SK_CPU_ARM32) && defined(SK_ARM_HAS_NEON)
     #define SK_VECTORCALL __attribute__((pcs("aapcs-vfp")))

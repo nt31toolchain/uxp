@@ -574,7 +574,7 @@ DecoderDoctorDocumentWatcher::SynthesizeAnalysis()
     if (playableFormats.IsEmpty()) {
       // No requested formats can be played. See if we can help the user, by
       // going through expected decoders from most to least desirable.
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
       if (!formatsRequiringWMF.IsEmpty()) {
         DD_INFO("DecoderDoctorDocumentWatcher[%p, doc=%p]::SynthesizeAnalysis() - unplayable formats: %s -> Cannot play media because WMF was not found",
                 this, mDocument, NS_ConvertUTF16toUTF8(formatsRequiringWMF).get());

@@ -45,7 +45,7 @@ static int get_cpu_count(void) {
 #endif
 #elif defined(_WIN32)
   {
-#if _WIN32_WINNT < 0x0501
+#if _WIN32_WINNT < 0x0501 && !defined(__NT31_SDK__)
 #error _WIN32_WINNT must target Windows XP or newer.
 #endif
     SYSTEM_INFO sysinfo;

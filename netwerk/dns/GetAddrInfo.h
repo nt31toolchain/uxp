@@ -9,7 +9,7 @@
 #include "nsError.h"
 #include "nscore.h"
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #define DNSQUERY_AVAILABLE 1
 #define TTL_AVAILABLE 1
 #else

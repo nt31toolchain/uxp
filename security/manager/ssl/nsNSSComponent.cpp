@@ -61,7 +61,9 @@
 #include "windows.h" // this needs to be before the following includes
 #include "lmcons.h"
 #include "sddl.h"
+#ifdef MOZ_WIN_CERT_STORE
 #include "wincrypt.h"
+#endif
 #include "nsIWindowsRegKey.h"
 #endif
 
@@ -398,7 +400,7 @@ nsNSSComponent::ShutdownSmartCardThreads()
 }
 #endif // MOZ_NO_SMART_CARDS
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
 static bool
 GetUserSid(nsAString& sidString)
 {
@@ -788,7 +790,7 @@ const char* kFamilySafetyModePref = "security.family_safety.mode";
 void
 nsNSSComponent::MaybeEnableFamilySafetyCompatibility()
 {
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
   UnloadFamilySafetyRoot();
   if (!(IsWin8Point1OrLater() && !IsWin10OrLater())) {
     return;
@@ -819,7 +821,7 @@ nsNSSComponent::MaybeEnableFamilySafetyCompatibility()
 #endif // XP_WIN
 }
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
 // Helper function to determine if the OS considers the given certificate to be
 // a trust anchor for TLS server auth certificates. This is to be used in the
 // context of importing what are presumed to be root certificates from the OS.
@@ -946,7 +948,7 @@ static const char* kEnterpriseRootModePref = "security.enterprise_roots.enabled"
 void
 nsNSSComponent::MaybeImportEnterpriseRoots()
 {
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
   MOZ_ASSERT(NS_IsMainThread());
   if (!NS_IsMainThread()) {
     return;
@@ -972,7 +974,7 @@ nsNSSComponent::MaybeImportEnterpriseRoots()
 #endif // XP_WIN
 }
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
 // Loads the enterprise roots at the registry location corresponding to the
 // given location flag.
 // Supported flags are:
@@ -1936,7 +1938,7 @@ nsNSSComponent::ShutdownNSS()
 
     Preferences::RemoveObserver(this, "security.");
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
     mFamilySafetyRoot = nullptr;
     mEnterpriseRoots = nullptr;
 #endif

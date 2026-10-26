@@ -985,7 +985,7 @@ WebGLContext::SetDimensions(int32_t signedWidth, int32_t signedHeight)
             return NS_ERROR_FAILURE;
         }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
         if (gl->GetContextType() == gl::GLContextType::WGL &&
             !gl::sWGLLib.HasDXInterop2())
         {

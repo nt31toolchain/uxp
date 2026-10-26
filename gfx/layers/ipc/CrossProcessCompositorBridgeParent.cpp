@@ -59,7 +59,7 @@
 #include "nsTArray.h"                   // for nsTArray
 #include "nsThreadUtils.h"              // for NS_IsMainThread
 #include "nsXULAppAPI.h"                // for XRE_GetIOMessageLoop
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "mozilla/layers/CompositorD3D11.h"
 #endif
 #include "GeckoProfiler.h"

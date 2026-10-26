@@ -41,7 +41,8 @@ if not CONFIG['JS_STANDALONE']:
 
     if CONFIG['OS_TARGET'] == 'WINNT':
         LOCAL_INCLUDES += ['/memory/build']
-        SOURCES += ['WindowsDllBlocklist.cpp']
+        if not CONFIG['MOZ_NT3_SDK']:
+            SOURCES += ['WindowsDllBlocklist.cpp']
         DISABLE_STL_WRAPPING = True
         OS_LIBS += ['version']
         if CONFIG['MOZ_MIMALLOC']:

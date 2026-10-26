@@ -36,7 +36,7 @@ class nsIPrincipal;
 #include "CoreLocationLocationProvider.h"
 #endif
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "WindowsLocationProvider.h"
 #include "mozilla/WindowsVersion.h"
 #endif
@@ -659,7 +659,7 @@ nsresult nsGeolocationService::Init()
 #endif
 #endif
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   if (Preferences::GetBool("geo.provider.ms-windows-location", false) &&
       IsWin8OrLater()) {
     mProvider = new WindowsLocationProvider();

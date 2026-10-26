@@ -224,6 +224,13 @@ static INLINE int x86_simd_caps(void) {
     }
   }
   (void)reg_eax;  // Avoid compiler warning on unused-but-set variable.
+#if defined(__NT31_SDK__) && defined(_M_IX86)
+  /* Windows NT 3.x does not keep the SSE registers of a thread. */
+  {
+    extern int __stdcall nt31_SystemKeepsSSE(void);
+    if (!nt31_SystemKeepsSSE()) mask &= HAS_MMX;
+  }
+#endif
   return flags & mask;
 }
 

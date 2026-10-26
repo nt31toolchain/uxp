@@ -8,7 +8,7 @@
 #include "mozilla/ipc/ProcessChild.h"
 #include "GPUParent.h"
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 # include "mozilla/mscom/MainThreadRuntime.h"
 #endif
 
@@ -31,7 +31,7 @@ private:
 
   GPUParent mGPU;
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   // This object initializes and configures COM.
   mozilla::mscom::MainThreadRuntime mCOMRuntime;
 #endif

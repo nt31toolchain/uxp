@@ -240,7 +240,10 @@ def get_compiler_info(compiler, language):
     # matches the feature check, so that an unsupported version of clang would
     # have no version number.
     check = dedent('''\
-        #if defined(_MSC_VER)
+        #if defined(_MSC_VER) && defined(__clang__) && defined(NT31_SDK_H)
+        %COMPILER "clang"
+        %VERSION __clang_major__.__clang_minor__.__clang_patchlevel__
+        #elif defined(_MSC_VER)
         #if defined(__clang__)
         %COMPILER "clang-cl"
         %VERSION _MSC_FULL_VER

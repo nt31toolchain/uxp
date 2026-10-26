@@ -1490,7 +1490,7 @@ public:
     CreateCGGlyphRenderingOptions(const Color &aFontSmoothingBackgroundColor);
 #endif
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
   static already_AddRefed<DrawTarget> CreateDrawTargetForD3D11Texture(ID3D11Texture2D *aTexture, SurfaceFormat aFormat);
 
   /*

@@ -116,3 +116,13 @@ toolbarpaletteitem > toolbaritem > textbox > .textbox-input-box > html|*.textbox
   visibility: hidden;
 }
 
+/* ::::: Windows NT 3.x ::::: */
+
+@media (-moz-windows-theme: nt3) {
+  textbox {
+    appearance: none;
+    border: 1px solid WindowFrame;
+    padding: 3px 3px 4px;
+    padding-inline-start: 5px;
+  }
+}

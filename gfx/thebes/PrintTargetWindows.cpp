@@ -75,8 +75,10 @@ PrintTargetWindows::BeginPrinting(const nsAString& aTitle,
   docinfo.cbSize = sizeof(docinfo);
   docinfo.lpszDocName = titleStr.Length() > 0 ? titleStr.get() : L"Mozilla Document";
   docinfo.lpszOutput = docName.Length() > 0 ? docName.get() : nullptr;
+#ifndef __NT31_SDK__
   docinfo.lpszDatatype = nullptr;
   docinfo.fwType = 0;
+#endif
 
   ::StartDocW(mDC, &docinfo);
 

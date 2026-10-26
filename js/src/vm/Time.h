@@ -124,7 +124,12 @@ PRMJ_FormatTime(char* buf, int buflen, const char* fmt, PRMJTime* tm);
 
 #define MOZ_HAVE_RDTSC 1
 
-#if defined(_WIN32)
+#if defined(__NT31_SDK__)
+
+// The processors of Windows NT 3.x (the 486, the R4000) have no such counter.
+#undef MOZ_HAVE_RDTSC
+
+#elif defined(_WIN32)
 
 #include <intrin.h>
 static __inline uint64_t

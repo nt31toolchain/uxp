@@ -29,7 +29,8 @@ UNIFIED_SOURCES += [
     'SpeechSynthesisVoice.cpp',
 ]
 
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+# Windows NT 3.x (MOZ_NT3_SDK) has no speech interface.
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     DIRS += ['windows']
 
 if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':

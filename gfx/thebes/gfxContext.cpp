@@ -25,7 +25,9 @@
 
 #if XP_WIN
 #include "gfxWindowsPlatform.h"
+#ifndef __NT31_SDK__
 #include "mozilla/gfx/DeviceManagerDx.h"
+#endif
 #endif
 
 using namespace mozilla;
@@ -1234,7 +1236,7 @@ gfxContext::PushNewDT(gfxContentType content)
 
     if (!newDT) {
       if (!gfxPlatform::GetPlatform()->DidRenderingDeviceReset()
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
           && !(mDT->GetBackendType() == BackendType::DIRECT2D1_1 &&
                !DeviceManagerDx::Get()->GetContentDevice())
 #endif

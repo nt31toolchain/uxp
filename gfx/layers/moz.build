@@ -46,13 +46,17 @@ EXPORTS += [
 ]
 
 if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
-    SOURCES += [
-        'D3D11ShareHandleImage.cpp',
-        'D3D11YCbCrImage.cpp',
-    ]
+    # Windows NT 3.x (MOZ_NT3_SDK): no Direct3D and no Media Foundation.
+    if not CONFIG['MOZ_NT3_SDK']:
+        SOURCES += [
+            'D3D11ShareHandleImage.cpp',
+            'D3D11YCbCrImage.cpp',
+        ]
+        UNIFIED_SOURCES += [
+            'D3D9SurfaceImage.cpp',
+            'IMFYCbCrImage.cpp',
+        ]
     UNIFIED_SOURCES += [
-        'D3D9SurfaceImage.cpp',
-        'IMFYCbCrImage.cpp',
         'TextureDIB.cpp',
     ]
     EXPORTS.mozilla.layers += [

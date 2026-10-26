@@ -407,6 +407,11 @@ BaseTimeDurationPlatformUtils::ResolutionInTicks()
 static bool
 HasStableTSC()
 {
+#ifdef __NT31_SDK__
+  // The processors of these systems have no such counter, and some have no
+  // CPUID instruction.
+  return false;
+#else
   union
   {
     int regs[4];
@@ -438,6 +443,7 @@ HasStableTSC()
   // if bit 8 is set than TSC will run at a constant rate
   // in all ACPI P-state, C-states and T-states
   return regs[3] & (1 << 8);
+#endif
 }
 
 static bool gInitialized = false;

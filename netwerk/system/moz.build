@@ -3,7 +3,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# Windows NT 3.x (MOZ_NT3_SDK) has no notifications of address changes.
+if CONFIG['OS_ARCH'] == 'WINNT' and CONFIG['MOZ_NT3_SDK']:
+    pass
+elif CONFIG['OS_ARCH'] == 'WINNT':
     DIRS += ['win32']
 elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':
     DIRS += ['mac']

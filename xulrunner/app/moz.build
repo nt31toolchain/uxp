@@ -49,6 +49,15 @@ if CONFIG['OS_ARCH'] == 'WINNT':
         'winspool',
     ]
 
+if CONFIG['MOZ_NT3_SDK']:
+    # Windows NT 3.x gives thread-local storage only to the DLLs that load
+    # with the program, and xul.dll needs it.
+    USE_LIBS += ['xul']
+    if CONFIG['CPU_ARCH'] == 'x86':
+        LDFLAGS += ['-Wl,/include:__imp__DumpJSStack']
+    else:
+        LDFLAGS += ['-Wl,/include:__imp_DumpJSStack']
+
 DISABLE_STL_WRAPPING = True
 
 JS_PREFERENCE_PP_FILES += [

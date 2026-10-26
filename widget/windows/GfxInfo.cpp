@@ -16,7 +16,9 @@
 #include "prprf.h"
 #include "GfxDriverInfo.h"
 #include "mozilla/Preferences.h"
+#ifndef __NT31_SDK__
 #include "mozilla/gfx/DeviceManagerDx.h"
+#endif
 #include "mozilla/gfx/Logging.h"
 #include "nsPrintfCString.h"
 #include "jsapi.h"
@@ -1208,6 +1210,7 @@ GfxInfo::DescribeFeatures(JSContext* aCx, JS::Handle<JSObject*> aObj)
                          Some(d3d11), &obj)) {
     return;
   }
+#ifndef __NT31_SDK__
   if (d3d11 == gfx::FeatureStatus::Available) {
     DeviceManagerDx* dm = DeviceManagerDx::Get();
     JS::Rooted<JS::Value> val(aCx, JS::Int32Value(dm->GetCompositorFeatureLevel()));
@@ -1231,6 +1234,7 @@ GfxInfo::DescribeFeatures(JSContext* aCx, JS::Handle<JSObject*> aObj)
     val = JS::BooleanValue(blacklisted);
     JS_SetProperty(aCx, obj, "blacklisted", val);
   }
+#endif
 
   gfx::FeatureStatus d2d = gfxConfig::GetValue(Feature::DIRECT2D);
   if (!InitFeatureObject(aCx, aObj, "d2d", nsIGfxInfo::FEATURE_DIRECT2D,

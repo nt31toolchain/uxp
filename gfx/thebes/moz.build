@@ -118,20 +118,27 @@ elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
         'PrintTargetPDF.h',
         'PrintTargetWindows.h',
     ]
-    UNIFIED_SOURCES += [
-        'gfxDWriteFontList.cpp',
-    ]    
+    # Windows NT 3.x (MOZ_NT3_SDK): the GDI fonts only, no DirectWrite.
+    if not CONFIG['MOZ_NT3_SDK']:
+        UNIFIED_SOURCES += [
+            'gfxDWriteFontList.cpp',
+        ]
+        SOURCES += [
+            'gfxDWriteCommon.cpp',
+            'gfxDWriteFonts.cpp',
+        ]
     SOURCES += [
-        'gfxDWriteCommon.cpp',
-        'gfxDWriteFonts.cpp',
         'gfxGDIFont.cpp',
         'gfxGDIFontList.cpp',
         'gfxWindowsNativeDrawing.cpp',
-        'gfxWindowsPlatform.cpp',
         'gfxWindowsSurface.cpp',
         'PrintTargetPDF.cpp',
         'PrintTargetWindows.cpp',
     ]
+    if CONFIG['MOZ_NT3_SDK']:
+        SOURCES += ['gfxWindowsPlatformNT3.cpp']
+    else:
+        SOURCES += ['gfxWindowsPlatform.cpp']
 
 # Are we targeting x86 or x64?  If so, build gfxAlphaRecoverySSE2.cpp.
 if CONFIG['INTEL_ARCHITECTURE']:
@@ -194,7 +201,7 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':
     UNIFIED_SOURCES += [
         'gfxMacPlatformFontList.mm',
     ]
-elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     UNIFIED_SOURCES += [
         'D3D11Checks.cpp',
         'DeviceManagerDx.cpp',

@@ -69,7 +69,7 @@ ContentClient::CreateContentClient(CompositableForwarder* aForwarder)
 
   bool useDoubleBuffering = false;
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   if (backend == LayersBackend::LAYERS_D3D11) {
     useDoubleBuffering = gfxWindowsPlatform::GetPlatform()->IsDirect2DBackend();
   } else

@@ -6,6 +6,9 @@
 @depends(target)
 def force_system_ffi(target):
     # Pre-emptively move to system ffi for non-tier one platforms.
+    # MIPS with Windows NT has own assembly code in the tree (o32_nt.S).
+    if target.cpu == 'mips32' and target.os == 'WINNT':
+        return
     if target.cpu not in ('x86', 'x86_64', 'arm', 'aarch64', 'loongarch64'):
         return True
 
@@ -27,6 +30,9 @@ add_old_configure_assignment('MOZ_SYSTEM_FFI', depends_if(system_ffi)(lambda _: 
 # Target selection, based on ffi/configure.ac.
 @depends_when(target, when=building_ffi)
 def ffi_target(target):
+    if target.cpu == 'mips32' and target.os == 'WINNT':
+        return namespace(name='MIPS', dir='mips')
+
     if target.cpu not in ('x86', 'x86_64', 'arm', 'aarch64', 'loongarch64'):
         die('Building libffi from the tree is not supported on this platform. '
             'Use --with-system-ffi instead.')

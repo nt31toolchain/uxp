@@ -184,7 +184,11 @@ endif
 else #!GNU_CC
 
 ifdef DEFFILE
+ifdef MOZ_NT3_SDK
+OS_LDFLAGS += -Wl,/def:$(call normalizepath,$(DEFFILE))
+else
 OS_LDFLAGS += $(call normalizepath,$(DEFFILE))
+endif
 EXTRA_DEPS += $(DEFFILE)
 endif
 
@@ -399,7 +403,11 @@ ifeq ($(OS_TARGET),WINNT)
 ifndef GNU_CC
 EXTRA_DSO_LDOPTS += -DEF:$(call normalizepath,$(SYMBOLS_FILE))
 else
+ifdef MOZ_NT3_SDK
+EXTRA_DSO_LDOPTS += -Wl,/def:$(call normalizepath,$(SYMBOLS_FILE))
+else
 EXTRA_DSO_LDOPTS += $(call normalizepath,$(SYMBOLS_FILE))
+endif
 endif
 else
 ifdef GCC_USE_GNU_LD
@@ -430,7 +438,11 @@ endif
 ifeq ($(OS_ARCH),WINNT)
 ifdef GNU_CC
 ifndef IS_COMPONENT
+ifdef MOZ_NT3_SDK
+DSO_LDOPTS += -Wl,/implib:$(IMPORT_LIBRARY)
+else
 DSO_LDOPTS += -Wl,--out-implib -Wl,$(IMPORT_LIBRARY)
+endif
 endif
 endif
 endif

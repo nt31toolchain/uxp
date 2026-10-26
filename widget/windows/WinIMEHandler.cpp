@@ -551,6 +551,7 @@ IMEHandler::CurrentKeyboardLayoutHasIME()
 }
 #endif // #ifdef DEBUG
 
+#ifdef NS_ENABLE_TSF
 // static
 void
 IMEHandler::OnKeyboardLayoutChanged()
@@ -997,6 +998,8 @@ IMEHandler::GetOnScreenKeyboardWindow()
   }
   return nullptr;
 }
+
+#endif // #ifdef NS_ENABLE_TSF
 
 // static
 void

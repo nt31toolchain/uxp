@@ -71,7 +71,9 @@
 #if defined (XP_WIN)
 #include "mozilla/WindowsVersion.h"
 #include <winsock2.h>
+#ifndef __NT31_SDK__
 #include <iphlpapi.h>
+#endif
 #include <tchar.h>
 #endif
 
@@ -1810,7 +1812,7 @@ MediaManager::GetNonE10sParent()
 /* static */ void
 MediaManager::StartupInit()
 {
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
   // Bug 1107702 - Some Windows versions fail in GetAdaptersInfo (and others)
   // if the first(?) call occurs after the process size is over 2GB (kb/2588507).
   // Attempt to 'prime' the pump by making a call at startup.

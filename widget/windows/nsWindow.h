@@ -33,7 +33,11 @@
 #include "nsWinGesture.h"
 #include "WinUtils.h"
 #include "WindowHook.h"
+#ifdef __NT31_SDK__
+#include "nsITaskbarWindowPreview.h"
+#else
 #include "TaskbarWindowPreview.h"
+#endif
 
 #ifdef ACCESSIBILITY
 #include "oleacc.h"
@@ -71,7 +75,9 @@ class nsWindow : public nsWindowBase
   typedef mozilla::TimeStamp TimeStamp;
   typedef mozilla::TimeDuration TimeDuration;
   typedef mozilla::widget::WindowHook WindowHook;
+#ifndef __NT31_SDK__
   typedef mozilla::widget::TaskbarWindowPreview TaskbarWindowPreview;
+#endif
   typedef mozilla::widget::NativeKey NativeKey;
   typedef mozilla::widget::MSGResult MSGResult;
   typedef mozilla::widget::IMEContext IMEContext;

@@ -131,7 +131,7 @@ private:
 
 #endif
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 struct ID3D10Texture2D;
 struct ID3D10Device;
 struct ID3D10ShaderResourceView;
@@ -153,7 +153,7 @@ class PlanarYCbCrImage;
 class TextureClient;
 class KnowsCompositor;
 class NVImage;
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 class D3D11YCbCrRecycleAllocator;
 #endif
 
@@ -524,7 +524,7 @@ public:
     return mImageFactory;
   }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   D3D11YCbCrRecycleAllocator* GetD3D11YCbCrRecycleAllocator(
     KnowsCompositor* aAllocator);
 #endif
@@ -595,7 +595,7 @@ private:
   // image", and any other state which is shared between threads.
   ReentrantMonitor mReentrantMonitor;
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   RefPtr<D3D11YCbCrRecycleAllocator> mD3D11YCbCrRecycleAllocator;
 #endif
 

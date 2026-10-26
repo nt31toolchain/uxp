@@ -5,14 +5,18 @@
 
 #include "WinCompositorWidget.h"
 #include "gfxPrefs.h"
+#ifndef __NT31_SDK__
 #include "mozilla/gfx/DeviceManagerDx.h"
+#endif
 #include "mozilla/gfx/Point.h"
 #include "mozilla/layers/Compositor.h"
 #include "mozilla/widget/PlatformWidgetTypes.h"
 #include "nsWindow.h"
 #include "VsyncDispatcher.h"
 
+#ifndef __NT31_SDK__
 #include <ddraw.h>
+#endif
 
 namespace mozilla {
 namespace widget {
@@ -134,6 +138,9 @@ WinCompositorWidget::NeedsToDeferEndRemoteDrawing()
     return false;
   }
 
+#ifdef __NT31_SDK__
+  return false;
+#else
   IDirectDraw7* ddraw = DeviceManagerDx::Get()->GetDirectDraw();
   if (!ddraw) {
     return false;
@@ -155,6 +162,7 @@ WinCompositorWidget::NeedsToDeferEndRemoteDrawing()
   }
 
   return true;
+#endif
 }
 
 already_AddRefed<gfx::DrawTarget>
@@ -206,9 +214,11 @@ WinCompositorWidget::EndBackBufferDrawing()
 bool
 WinCompositorWidget::InitCompositor(layers::Compositor* aCompositor)
 {
+#ifndef __NT31_SDK__
   if (aCompositor->GetBackendType() == layers::LayersBackend::LAYERS_BASIC) {
     DeviceManagerDx::Get()->InitializeDirectDraw();
   }
+#endif
   return true;
 }
 

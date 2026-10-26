@@ -133,7 +133,8 @@ extern "C" {
 #define WEBP_HAVE_NEON
 #endif
 
-#if defined(__mips__) && !defined(__mips64) && \
+// Not for Windows NT 3.x: its processors are older than MIPS32.
+#if defined(__mips__) && !defined(__mips64) && !defined(__NT31_SDK__) && \
     defined(__mips_isa_rev) && (__mips_isa_rev >= 1) && (__mips_isa_rev < 6)
 #define WEBP_USE_MIPS32
 #if (__mips_isa_rev >= 2)

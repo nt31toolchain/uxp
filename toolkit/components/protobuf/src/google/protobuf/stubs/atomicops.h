@@ -171,6 +171,10 @@ Atomic64 Release_Load(volatile const Atomic64* ptr);
 // ThreadSanitizer, http://clang.llvm.org/docs/ThreadSanitizer.html.
 #if defined(THREAD_SANITIZER)
 #include <google/protobuf/stubs/atomicops_internals_tsan.h>
+// Windows NT 3.x SDK toolchain for a RISC processor: clang with the atomic
+// builtins.
+#elif defined(__NT31_SDK__) && !defined(_M_IX86)
+#include <google/protobuf/stubs/atomicops_internals_generic_gcc.h>
 // MSVC.
 #elif defined(_MSC_VER)
 #if defined(GOOGLE_PROTOBUF_ARCH_IA32) || defined(GOOGLE_PROTOBUF_ARCH_X64)

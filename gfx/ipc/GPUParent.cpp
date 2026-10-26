@@ -2,7 +2,7 @@
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "WMF.h"
 #endif
 #include "GPUParent.h"
@@ -27,7 +27,7 @@
 #include "prenv.h"
 #include "ProcessUtils.h"
 #include "VsyncBridgeParent.h"
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 # include "mozilla/gfx/DeviceManagerDx.h"
 #endif
 #ifdef MOZ_WIDGET_GTK
@@ -83,7 +83,7 @@ GPUParent::Init(base::ProcessId aParentPid,
   gfxPlatform::InitNullMetadata();
   // Ensure our Factory is initialised, mainly for gfx logging to work.
   gfxPlatform::InitMoz2DLogging();
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   DeviceManagerDx::Init();
 #endif
 
@@ -96,7 +96,7 @@ GPUParent::Init(base::ProcessId aParentPid,
   APZCTreeManager::InitializeGlobalState();
   LayerTreeOwnerTracker::Initialize();
   mozilla::ipc::SetThisProcessName("GPU Process");
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   wmf::MFStartup();
 #endif
   return true;
@@ -113,7 +113,7 @@ GPUParent::NotifyDeviceReset()
   }
 
   // Reset and reinitialize the compositor devices
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   if (!DeviceManagerDx::Get()->MaybeResetAndReacquireDevices()) {
     // If the device doesn't need to be reset then the device
     // has already been reset by a previous NotifyDeviceReset message.
@@ -146,7 +146,7 @@ GPUParent::RecvInit(nsTArray<GfxPrefSetting>&& prefs,
   gfxConfig::Inherit(Feature::OPENGL_COMPOSITING, devicePrefs.oglCompositing());
   gfxConfig::Inherit(Feature::DIRECT2D, devicePrefs.useD2D1());
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   if (gfxConfig::IsEnabled(Feature::D3D11_COMPOSITING)) {
     DeviceManagerDx::Get()->CreateCompositorDevices();
   }
@@ -236,7 +236,7 @@ GPUParent::RecvGetDeviceStatus(GPUDeviceData* aOut)
   CopyFeatureChange(Feature::D3D11_COMPOSITING, &aOut->d3d11Compositing());
   CopyFeatureChange(Feature::OPENGL_COMPOSITING, &aOut->oglCompositing());
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   if (DeviceManagerDx* dm = DeviceManagerDx::Get()) {
     D3D11DeviceStatus deviceStatus;
     dm->ExportDeviceInfo(&deviceStatus);
@@ -327,7 +327,7 @@ GPUParent::ActorDestroy(ActorDestroyReason aWhy)
     ProcessChild::QuickExit();
   }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   wmf::MFShutdown();
 #endif
 
@@ -344,7 +344,7 @@ GPUParent::ActorDestroy(ActorDestroyReason aWhy)
   dom::VideoDecoderManagerParent::ShutdownVideoBridge();
   CompositorThreadHolder::Shutdown();
   Factory::ShutDown();
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   DeviceManagerDx::Shutdown();
 #endif
   LayerTreeOwnerTracker::Shutdown();

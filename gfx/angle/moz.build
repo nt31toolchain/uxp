@@ -144,7 +144,9 @@ DEFINES['_HAS_EXCEPTIONS'] = 0
 if not CONFIG['MOZ_DEBUG']:
     DEFINES['_SECURE_SCL'] = 0
 
-DEFINES['ANGLE_ENABLE_D3D9'] = True
+# Windows NT 3.x (MOZ_NT3_SDK): the shader translator only, no Direct3D.
+if not CONFIG['MOZ_NT3_SDK']:
+    DEFINES['ANGLE_ENABLE_D3D9'] = True
 DEFINES['ANGLE_SKIP_DXGI_1_2_CHECK'] = True
 if CONFIG['MOZ_HAS_WINSDK_WITH_D3D']:
     DEFINES['ANGLE_ENABLE_D3D11'] = True
@@ -159,7 +161,7 @@ DEFINES['EGLAPI'] = ""
 
 
 # Only build libEGL/libGLESv2 on Windows
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     DIRS += [ 'src/libANGLE', 'src/libGLESv2', 'src/libEGL' ]
 
 DEFINES['ANGLE_ENABLE_HLSL'] = "1"

@@ -57,7 +57,7 @@ static NS_DEFINE_CID(kAppShellCID, NS_APPSHELL_CID);
 #define kPrefRecentCrashes "toolkit.startup.recent_crashes"
 #define kPrefAlwaysUseSafeMode "toolkit.startup.always_use_safe_mode"
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "mozilla/perfprobe.h"
 /**
  * Events sent to the system for profiling purposes
@@ -172,7 +172,7 @@ nsAppStartup::Init()
   os->AddObserver(this, "profile-before-change", true);
   os->AddObserver(this, "xpcom-shutdown", true);
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   os->AddObserver(this, "places-init-complete", true);
   // This last event is only interesting to us for xperf-based measures
 
@@ -703,7 +703,7 @@ nsAppStartup::Observe(nsISupports *aSubject,
   } else if (!strcmp(aTopic, "sessionstore-windows-restored")) {
     StartupTimeline::Record(StartupTimeline::SESSION_RESTORED);
     IOInterposer::EnteringNextStage();
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
     if (mSessionWindowRestoredProbe) {
       mSessionWindowRestoredProbe->Trigger();
     }
@@ -716,7 +716,7 @@ nsAppStartup::Observe(nsISupports *aSubject,
     StartupTimeline::Record(StartupTimeline::SESSION_RESTORE_INIT);
   } else if (!strcmp(aTopic, "xpcom-shutdown")) {
     IOInterposer::EnteringNextStage();
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
     if (mXPCOMShutdownProbe) {
       mXPCOMShutdownProbe->Trigger();
     }

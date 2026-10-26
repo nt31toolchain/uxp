@@ -1437,7 +1437,7 @@ nsNSSCertificateDB::GetEnterpriseRoots(nsIX509CertList** enterpriseRoots)
     return NS_ERROR_NOT_AVAILABLE;
   }
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
   nsCOMPtr<nsINSSComponent> psm(do_GetService(PSM_COMPONENT_CONTRACTID));
   if (!psm) {
     return NS_ERROR_FAILURE;

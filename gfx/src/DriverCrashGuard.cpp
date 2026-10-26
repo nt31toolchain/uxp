@@ -420,7 +420,7 @@ D3D11LayersCrashGuard::UpdateEnvironment()
   checked = true;
 
   // Feature status.
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   bool d2dEnabled = gfxPrefs::Direct2DForceEnabled() ||
                     (!gfxPrefs::Direct2DDisabled() && FeatureEnabled(nsIGfxInfo::FEATURE_DIRECT2D));
   changed |= CheckAndUpdateBoolPref("feature-d2d", d2dEnabled);
@@ -525,7 +525,7 @@ GLContextCrashGuard::UpdateEnvironment()
 
   checked = true;
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   changed |= CheckAndUpdateBoolPref("gfx.driver-init.webgl-angle-force-d3d11",
                                     gfxPrefs::WebGLANGLEForceD3D11());
   changed |= CheckAndUpdateBoolPref("gfx.driver-init.webgl-angle-try-d3d11",

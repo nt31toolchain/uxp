@@ -10,11 +10,14 @@ LOCAL_INCLUDES += [
 ]
 
 if CONFIG['OS_ARCH'] == 'WINNT':
-    OS_LIBS += [
-        'psapi',
-        'shell32',
-        'dbghelp',
-    ]
+    if CONFIG['MOZ_NT3_SDK']:
+        OS_LIBS += ['shell32']
+    else:
+        OS_LIBS += [
+            'psapi',
+            'shell32',
+            'dbghelp',
+        ]
 
     DEFINES.update({
         'UNICODE': True,

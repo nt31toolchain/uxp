@@ -38,7 +38,7 @@
 #include "DrawTargetCG.h"
 #endif
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
 #include "DrawTargetD2D1.h"
 #include "ScaledFontDWrite.h"
 #include "NativeFontResourceDWrite.h"
@@ -160,7 +160,7 @@ namespace gfx {
 // In Gecko, this value is managed by gfx.logging.level in gfxPrefs.
 int32_t LoggingPrefs::sGfxLogLevel = LOG_DEFAULT;
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
 ID3D11Device *Factory::mD3D11Device = nullptr;
 ID2D1Device *Factory::mD2D1Device = nullptr;
 IDWriteFactory *Factory::mDWriteFactory = nullptr;
@@ -310,7 +310,7 @@ Factory::CreateDrawTarget(BackendType aBackend, const IntSize &aSize, SurfaceFor
 
   RefPtr<DrawTarget> retVal;
   switch (aBackend) {
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
   case BackendType::DIRECT2D1_1:
     {
       RefPtr<DrawTargetD2D1> newTarget;
@@ -487,7 +487,7 @@ Factory::GetMaxSurfaceSize(BackendType aType)
   case BackendType::SKIA:
     return DrawTargetSkia::GetMaxSurfaceSize();
 #endif
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
   case BackendType::DIRECT2D1_1:
     return DrawTargetD2D1::GetMaxSurfaceSize();
 #endif
@@ -501,10 +501,12 @@ Factory::CreateScaledFontForNativeFont(const NativeFont &aNativeFont, Float aSiz
 {
   switch (aNativeFont.mType) {
 #ifdef WIN32
+#ifndef __NT31_SDK__
   case NativeFontType::DWRITE_FONT_FACE:
     {
       return MakeAndAddRef<ScaledFontDWrite>(static_cast<IDWriteFontFace*>(aNativeFont.mFont), aSize);
     }
+#endif
 #if defined(USE_CAIRO) || defined(USE_SKIA)
   case NativeFontType::GDI_FONT_FACE:
     {
@@ -535,7 +537,7 @@ Factory::CreateNativeFontResource(uint8_t *aData, uint32_t aSize,
                                   FontType aType)
 {
   switch (aType) {
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
   case FontType::DWRITE:
     {
       return NativeFontResourceDWrite::Create(aData, aSize,
@@ -547,7 +549,10 @@ Factory::CreateNativeFontResource(uint8_t *aData, uint32_t aSize,
   case FontType::SKIA:
 #endif
     {
-#ifdef WIN32
+#if defined(WIN32) && defined(__NT31_SDK__)
+      return NativeFontResourceGDI::Create(aData, aSize,
+                                           /* aNeedsCairo = */ true);
+#elif defined(WIN32)
       if (GetDWriteFactory()) {
         return NativeFontResourceDWrite::Create(aData, aSize,
                                                 /* aNeedsCairo = */ true);
@@ -610,7 +615,7 @@ Factory::CreateDualDrawTarget(DrawTarget *targetA, DrawTarget *targetB)
 }
 
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(__NT31_SDK__)
 already_AddRefed<DrawTarget>
 Factory::CreateDrawTargetForD3D11Texture(ID3D11Texture2D *aTexture, SurfaceFormat aFormat)
 {

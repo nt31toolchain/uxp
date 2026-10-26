@@ -143,6 +143,10 @@ def process_inputs(namespace, c_out, msg_file, inputs):
   sources = [path for path in inputs if path.endswith(".js") and not path.endswith(".h.js")]
   assert len(deps) + len(sources) == len(inputs)
   cxx = shlex.split(buildconfig.substs['CXX'])
+  if buildconfig.substs.get('MOZ_NT3_SDK'):
+    # The configuration files of this toolchain include C headers in each
+    # file. The input here is JavaScript.
+    cxx.append('--no-default-config')
   cxx_option = buildconfig.substs['PREPROCESS_OPTION']
   env = get_config_defines(buildconfig)
   js_path = re.sub(r"\.out\.h$", "", c_out.name) + ".js"

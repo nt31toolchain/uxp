@@ -15,7 +15,7 @@
 #include "nsIAppShell.h"
 #include "mozilla/Attributes.h"
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 //XPerf-backed probes
 #include "mozilla/perfprobe.h"
 #include "nsAutoPtr.h"
@@ -62,7 +62,7 @@ private:
   bool mStartupCrashTrackingEnded; // Whether startup crash tracking has already ended
   bool mRestartNotSameProfile;     // Quit(eRestartNotSameProfile)
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   //Interaction with OS-provided profiling probes
   typedef mozilla::probes::ProbeManager ProbeManager;
   typedef mozilla::probes::Probe        Probe;

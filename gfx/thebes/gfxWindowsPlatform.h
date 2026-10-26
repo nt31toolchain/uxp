@@ -16,7 +16,9 @@
 #include "gfxFontUtils.h"
 #include "gfxWindowsSurface.h"
 #include "gfxFont.h"
+#ifndef __NT31_SDK__
 #include "gfxDWriteFonts.h"
+#endif
 #include "gfxPlatform.h"
 #include "gfxTelemetry.h"
 #include "gfxTypes.h"
@@ -31,6 +33,10 @@
 #include <windows.h>
 #include <objbase.h>
 
+#ifdef __NT31_SDK__
+// GDI only (gfxWindowsPlatformNT3.cpp).
+struct IDWriteFactory;
+#else
 #include <dxgi.h>
 
 // This header is available in the June 2010 SDK and in the Win8 SDK
@@ -41,6 +47,7 @@
 #define D3D_FL9_1_REQ_TEXTURE2D_U_OR_V_DIMENSION 2048
 #define D3D_FL9_3_REQ_TEXTURE2D_U_OR_V_DIMENSION 4096
 #endif
+#endif // __NT31_SDK__
 
 namespace mozilla {
 namespace gfx {
@@ -188,17 +195,24 @@ public:
 
     void SetupClearTypeParams();
 
+#ifdef __NT31_SDK__
+    IDWriteFactory *GetDWriteFactory() { return nullptr; }
+    inline bool DWriteEnabled() { return false; }
+#else
     IDWriteFactory *GetDWriteFactory() { return mDWriteFactory; }
     inline bool DWriteEnabled() { return !!mDWriteFactory; }
     inline DWRITE_MEASURING_MODE DWriteMeasuringMode() { return mMeasuringMode; }
 
     IDWriteRenderingParams *GetRenderingParams(TextRenderingMode aRenderMode)
     { return mRenderingParams[aRenderMode]; }
+#endif
 
 public:
     bool DwmCompositionEnabled();
 
+#ifndef __NT31_SDK__
     mozilla::layers::ReadbackManagerD3D11* GetReadbackManager();
+#endif
 
     static bool IsOptimus();
 
@@ -236,6 +250,7 @@ private:
     void Init();
     void InitAcceleration() override;
 
+#ifndef __NT31_SDK__
     void InitializeDevices();
     void InitializeD3D11();
     void InitializeD2D();
@@ -258,6 +273,7 @@ private:
     RefPtr<mozilla::layers::ReadbackManagerD3D11> mD3D11ReadbackManager;
 
     nsTArray<D3D_FEATURE_LEVEL> mFeatureLevels;
+#endif
 };
 
 #endif /* GFX_WINDOWS_PLATFORM_H */

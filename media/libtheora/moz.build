@@ -54,8 +54,10 @@ LOCAL_INCLUDES += ['include']
 
 if CONFIG['INTEL_ARCHITECTURE']:
     if CONFIG['OS_ARCH'] != 'SunOS':
-        if CONFIG['CC_TYPE'] == 'clang-cl':
-            # clang-cl can't handle libtheora's inline asm.
+        if CONFIG['CC_TYPE'] == 'clang-cl' or CONFIG['MOZ_NT3_SDK']:
+            # clang-cl can't handle libtheora's inline asm. The same is
+            # true for clang with the Microsoft ABI (MOZ_NT3_SDK), and the
+            # code is for processors with MMX.
             pass
         elif CONFIG['OS_ARCH'] != 'WINNT' or CONFIG['CPU_ARCH'] != 'x86_64':
             DEFINES['OC_X86_ASM'] = True
@@ -72,7 +74,7 @@ if CONFIG['INTEL_ARCHITECTURE']:
                 'lib/x86_vc/x86cpu.c',
                 'lib/x86_vc/x86state.c',
             ]
-    else:
+    elif not CONFIG['MOZ_NT3_SDK']:
         SOURCES += [
             'lib/x86/mmxfrag.c',
             'lib/x86/mmxidct.c',

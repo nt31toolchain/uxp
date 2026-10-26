@@ -797,8 +797,12 @@ class Brotli(object):
     @memoize
     def brotli_tool():
             from buildconfig import topobjdir, substs
-            return os.path.join(topobjdir, 'dist', 'host', 'bin',
-                               'brotli' + substs.get('BIN_SUFFIX', ''))
+            tool = os.path.join(topobjdir, 'dist', 'host', 'bin', 'brotli')
+            # BIN_SUFFIX is the one of the target. In a cross build (the
+            # NT 3.x port builds on Linux) the host program has none.
+            if substs.get('MOZ_NT3_SDK') and os.path.exists(tool):
+                return tool
+            return tool + substs.get('BIN_SUFFIX', '')
 
     @staticmethod
     def run_brotli_tool(args, input):

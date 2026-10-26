@@ -35,7 +35,8 @@ void MozillaUnRegisterDebugFILE(FILE* aFile);
 
 MOZ_END_EXTERN_C
 
-#if defined(XP_WIN) || defined(XP_MACOSX)
+// Not for Windows NT 3.x: no interception of the file functions there.
+#if (defined(XP_WIN) && !defined(__NT31_SDK__)) || defined(XP_MACOSX)
 
 #ifdef __cplusplus
 namespace mozilla {

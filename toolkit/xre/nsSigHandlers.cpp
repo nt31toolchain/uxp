@@ -368,6 +368,7 @@ LONG __stdcall FpeHandler(PEXCEPTION_POINTERS pe)
     case STATUS_FLOAT_MULTIPLE_TRAPS:
       X87CW(c) |= FPU_EXCEPTION_MASK; /* disable all FPU exceptions */
       X87SW(c) &= ~FPU_STATUS_FLAGS;  /* clear all pending FPU exceptions */
+#ifndef __NT31_SDK__ // no SSE state in the thread context of Windows NT 3.x
 #ifdef _M_IX86
       if (c->ContextFlags & CONTEXT_EXTENDED_REGISTERS) {
 #endif
@@ -375,6 +376,7 @@ LONG __stdcall FpeHandler(PEXCEPTION_POINTERS pe)
         MXCSR(c) &= ~SSE_STATUS_FLAGS;  /* clear all pending SSE exceptions */
 #ifdef _M_IX86
       }
+#endif
 #endif
       return EXCEPTION_CONTINUE_EXECUTION;
   }

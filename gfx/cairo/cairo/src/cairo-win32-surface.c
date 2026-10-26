@@ -27,7 +27,22 @@
 #include "cairo-private.h"
 #include <wchar.h>
 #include <windows.h>
+#ifdef __NT31_SDK__
+/* No Direct3D: a surface never has a Direct3D surface. */
+typedef struct IDirect3DSurface9 IDirect3DSurface9;
+typedef struct {
+    INT Pitch;
+    void *pBits;
+} D3DLOCKED_RECT;
+#define IDirect3DSurface9_AddRef(surface) ((void) (surface))
+#define IDirect3DSurface9_Release(surface) ((void) (surface))
+#define IDirect3DSurface9_GetDC(surface, dc) (*(dc) = NULL, E_FAIL)
+#define IDirect3DSurface9_ReleaseDC(surface, dc) (E_FAIL)
+#define IDirect3DSurface9_LockRect(surface, locked, rect, flags) ((void) (locked), E_FAIL)
+#define IDirect3DSurface9_UnlockRect(surface) (E_FAIL)
+#else
 #include <d3d9.h>
+#endif
 
 #if defined(__MINGW32__) && !defined(ETO_PDY)
 # define ETO_PDY 0x2000

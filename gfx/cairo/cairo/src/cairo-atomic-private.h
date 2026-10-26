@@ -125,7 +125,9 @@ _cairo_atomic_ptr_cmpxchg_return_old_impl(void **x, void *oldv, void *newv)
 
 #endif
 
-#if HAVE_WIN32_ATOMIC_PRIMITIVES
+/* Not if the atomic functions of the compiler are in use already (clang
+ * with the Microsoft ABI). */
+#if HAVE_WIN32_ATOMIC_PRIMITIVES && !defined(HAS_ATOMIC_OPS)
 
 #define HAS_ATOMIC_OPS 1
 

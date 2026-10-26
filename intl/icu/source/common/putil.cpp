@@ -1805,7 +1805,21 @@ The leftmost codepage (.xxx) wins.
 
     // No cached value, need to determine the current value
     static WCHAR windowsLocale[LOCALE_NAME_MAX_LENGTH] = {};
+#ifdef __NT31_SDK__
+    // The system has locale identifiers only: the tables of locmap.cpp give
+    // the name.
+    char posixName[LOCALE_NAME_MAX_LENGTH] = {};
+    int length = uprv_convertToPosix(GetUserDefaultLCID(), posixName, LOCALE_NAME_MAX_LENGTH - 1, &status);
+    if (U_FAILURE(status)) {
+        length = 0;
+        status = U_ZERO_ERROR;
+    }
+    for (int n = 0; n < length; n++) {
+        windowsLocale[n] = posixName[n];
+    }
+#else
     int length = GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SNAME, windowsLocale, LOCALE_NAME_MAX_LENGTH);
+#endif
 
     // Now we should have a Windows locale name that needs converted to the POSIX style.
     if (length > 0) // If length is 0, then the GetLocaleInfoEx failed.

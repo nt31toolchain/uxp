@@ -144,3 +144,19 @@ toolbarpaletteitem[dragover="left"] {
 toolbarpaletteitem[dragover="right"] {
   border-right-color: #000000;
 }
+
+/* ::::: Windows NT 3.x ::::: */
+
+@media (-moz-windows-theme: nt3) {
+  menubar {
+    appearance: none;
+    background-color: Menu;
+    color: MenuText;
+  }
+
+  toolbox {
+    appearance: none;
+    background-color: ThreeDFace;
+    border-top: 1px solid WindowFrame;
+  }
+}

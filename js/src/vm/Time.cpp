@@ -21,6 +21,10 @@
 #include "jsutil.h"
 
 #ifdef XP_WIN
+#ifdef __NT31_SDK__
+// The names of later SDK versions come with this header.
+#include <windows.h>
+#endif
 #include <windef.h>
 #include <winbase.h>
 #include <crtdbg.h>   /* for _CrtSetReportMode */

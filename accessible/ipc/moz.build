@@ -3,7 +3,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# Not for the Windows NT 3.x SDK toolchain: the Windows variant needs the
+# COM interfaces of accessibility and the IDL compiler of Microsoft.
+if CONFIG['OS_ARCH'] == 'WINNT' and not CONFIG['MOZ_NT3_SDK']:
     DIRS += ['win']
     LOCAL_INCLUDES += [
         '/accessible/ipc/win',

@@ -573,8 +573,9 @@ js::XDRAtom(XDRState<mode>* xdr, MutableHandleAtom atomp)
             chars = reinterpret_cast<const Latin1Char*>(xdr->buf.read(length));
         atom = AtomizeChars(cx, chars, length);
     } else {
-#if MOZ_LITTLE_ENDIAN
-        /* Directly access the little endian chars in the XDR buffer. */
+#if MOZ_LITTLE_ENDIAN && !defined(__mips__)
+        /* Directly access the little endian chars in the XDR buffer (not on MIPS:
+         * the chars are not aligned there). */
         const char16_t* chars = nullptr;
         if (length)
             chars = reinterpret_cast<const char16_t*>(xdr->buf.read(length * sizeof(char16_t)));
@@ -603,7 +604,7 @@ js::XDRAtom(XDRState<mode>* xdr, MutableHandleAtom atomp)
         atom = AtomizeChars(cx, chars, length);
         if (chars != stackChars)
             js_free(chars);
-#endif /* !MOZ_LITTLE_ENDIAN */
+#endif /* !MOZ_LITTLE_ENDIAN || __mips__ */
     }
 
     if (!atom)

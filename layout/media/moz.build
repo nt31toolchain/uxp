@@ -23,9 +23,15 @@ if CONFIG['MOZ_WEBRTC']:
 
 if CONFIG['OS_TARGET'] == 'WINNT':
     DEFFILE = 'symbols.def'
-    OS_LIBS += [
-        'usp10',
-        'ole32',
-        'msimg32',
-        'winmm',
-    ]
+    if CONFIG['MOZ_NT3_SDK']:
+        OS_LIBS += [
+            'ole32',
+            'winmm',
+        ]
+    else:
+        OS_LIBS += [
+            'usp10',
+            'ole32',
+            'msimg32',
+            'winmm',
+        ]

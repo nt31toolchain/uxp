@@ -74,3 +74,19 @@ radio[pane][selected="true"] {
   appearance: none;
 }
 
+
+@media (-moz-windows-theme: nt3) {
+  .paneSelector {
+    border-bottom: 1px solid WindowFrame;
+  }
+
+  radio[pane]:hover {
+    background-color: transparent;
+    color: inherit;
+  }
+
+  radio[pane][selected="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

@@ -3,7 +3,13 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-if CONFIG['TARGET_CPU'] == 'x86_64':
+if CONFIG['CPU_ARCH'].startswith('mips'):
+    # Windows NT 3.x (MOZ_NT3_SDK)
+    SOURCES += [
+        'xptcinvoke_mips_nt.cpp',
+        'xptcstubs_mips_nt.cpp',
+    ]
+elif CONFIG['TARGET_CPU'] == 'x86_64':
     if CONFIG['GNU_CXX']:
         SOURCES += [
             'xptcinvoke_x86_64.cpp',

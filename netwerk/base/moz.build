@@ -263,7 +263,8 @@ else:
     ]
 
 # nsINetworkInfoService support.
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+# Not for Windows NT 3.x (MOZ_NT3_SDK): no adapter list of the system.
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     SOURCES += [
         'NetworkInfoServiceWindows.cpp',
         'nsNetworkInfoService.cpp',

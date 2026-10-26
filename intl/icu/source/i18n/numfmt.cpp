@@ -1332,7 +1332,7 @@ NumberFormat::makeInstance(const Locale& desiredLocale,
         return nullptr;
     }
 
-#if U_PLATFORM_USES_ONLY_WIN32_API
+#if U_PLATFORM_USES_ONLY_WIN32_API && !defined(__NT31_SDK__)
     if (!mustBeDecimalFormat) {
         char buffer[8];
         int32_t count = desiredLocale.getKeywordValue("compat", buffer, sizeof(buffer), status);

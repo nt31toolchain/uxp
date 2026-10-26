@@ -33,8 +33,10 @@
 #include "mozilla/layers/ShadowLayers.h"
 
 #ifdef XP_WIN
+#ifndef __NT31_SDK__
 #include "mozilla/gfx/DeviceManagerDx.h"
 #include "mozilla/layers/TextureD3D11.h"
+#endif
 #include "mozilla/layers/TextureDIB.h"
 #include "gfxWindowsPlatform.h"
 #include "gfx2DGlue.h"
@@ -1024,6 +1026,7 @@ TextureClient::CreateForDrawing(TextureForwarder* aAllocator,
   TextureData* data = nullptr;
 
 #ifdef XP_WIN
+#ifndef __NT31_SDK__
   if (aLayersBackend == LayersBackend::LAYERS_D3D11 &&
       (moz2DBackend == gfx::BackendType::DIRECT2D ||
        moz2DBackend == gfx::BackendType::DIRECT2D1_1 ||
@@ -1035,6 +1038,7 @@ TextureClient::CreateForDrawing(TextureForwarder* aAllocator,
   {
     data = DXGITextureData::Create(aSize, aFormat, aAllocFlags);
   }
+#endif
 
   if (!data && aFormat == SurfaceFormat::B8G8R8X8 &&
       moz2DBackend == gfx::BackendType::CAIRO &&
@@ -1105,7 +1109,7 @@ TextureClient::CreateFromSurface(KnowsCompositor* aAllocator,
   }
 
   TextureData* data = nullptr;
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   LayersBackend layersBackend = aAllocator->GetCompositorBackendType();
   gfx::BackendType moz2DBackend = BackendTypeForBackendSelector(layersBackend, aSelector);
 
@@ -1642,7 +1646,7 @@ SyncObject::CreateSyncObject(SyncHandle aHandle)
     return nullptr;
   }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   return MakeAndAddRef<SyncObjectD3D11>(aHandle);
 #else
   MOZ_ASSERT_UNREACHABLE();

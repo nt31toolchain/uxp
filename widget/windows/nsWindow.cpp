@@ -113,7 +113,9 @@
 #include "nsString.h"
 #include "mozilla/Services.h"
 #include "nsNativeThemeWin.h"
+#ifndef __NT31_SDK__
 #include "nsWindowsDllInterceptor.h"
+#endif
 #include "nsLayoutUtils.h"
 #include "nsView.h"
 #include "nsIWindowMediator.h"
@@ -125,7 +127,9 @@
 #include "mozilla/Preferences.h"
 #include "nsISound.h"
 #include "SystemTimeConverter.h"
+#ifndef __NT31_SDK__
 #include "WinTaskbar.h"
+#endif
 #include "WidgetUtils.h"
 #include "nsIWidgetListener.h"
 #include "mozilla/dom/Touch.h"
@@ -184,9 +188,13 @@
 
 #include "npapi.h"
 
+#ifndef __NT31_SDK__
 #include <d3d11.h>
+#endif
 
+#ifndef __NT31_SDK__
 #include "InkCollector.h"
+#endif
 
 // ERROR from wingdi.h (below) gets undefined by some code.
 // #define ERROR               0
@@ -201,7 +209,9 @@
 #define WM_DPICHANGED 0x02E0
 #endif
 
+#ifndef __NT31_SDK__
 #include "mozilla/gfx/DeviceManagerDx.h"
+#endif
 #include "mozilla/layers/APZCTreeManager.h"
 #include "mozilla/layers/InputAPZContext.h"
 #include "mozilla/layers/ScrollInputMethods.h"
@@ -346,8 +356,10 @@ static bool     gIsSleepMode                      = false;
 
 static NS_DEFINE_CID(kCClipboardCID, NS_CLIPBOARD_CID);
 
+#ifndef __NT31_SDK__
 // General purpose user32.dll hook object
 static WindowsDllInterceptor sUser32Intercept;
+#endif
 
 // 2 pixel offset for eTransparencyBorderlessGlass which equals the size of
 // the default window border Windows paints. Glass will be extended inward
@@ -642,7 +654,9 @@ nsWindow::nsWindow()
   if (!sInstanceCount) {
     // Global app registration id for Win7 and up. See
     // WinTaskbar.cpp for details.
+#ifndef __NT31_SDK__
     mozilla::widget::WinTaskbar::RegisterAppUserModelID();
+#endif
     KeyboardLayout::GetInstance()->OnLayoutChange(::GetKeyboardLayout(0));
 #if defined(ACCESSIBILITY) && defined(_M_IX86)
     mozilla::TIPMessageHandler::Initialize();
@@ -658,7 +672,9 @@ nsWindow::nsWindow()
     // Init theme data
     nsUXThemeData::UpdateNativeThemeInfo();
     RedirectedKeyDownMessageManager::Forget();
+#ifndef __NT31_SDK__
     InkCollector::sInkCollector = new InkCollector();
+#endif
 
     Preferences::AddBoolVarCache(&gIsPointerEventsEnabled,
                                  "dom.w3c_pointer_events.enabled",
@@ -697,8 +713,10 @@ nsWindow::~nsWindow()
 
   // Global shutdown
   if (sInstanceCount == 0) {
+#ifndef __NT31_SDK__
     InkCollector::sInkCollector->Shutdown();
     InkCollector::sInkCollector = nullptr;
+#endif
     IMEHandler::Terminate();
     NS_IF_RELEASE(sCursorImgContainer);
     if (sIsOleInitialized) {
@@ -2476,6 +2494,10 @@ nsWindow::UpdateGetWindowInfoCaptionStatus(bool aActiveCaption)
   if (!mWnd)
     return;
 
+#ifdef __NT31_SDK__
+  // The system has no GetWindowInfo to hook.
+  return;
+#else
   if (!sGetWindowInfoPtrStub) {
     sUser32Intercept.Init("user32.dll");
     if (!sUser32Intercept.AddHook("GetWindowInfo", reinterpret_cast<intptr_t>(GetWindowInfoHook),
@@ -2485,6 +2507,7 @@ nsWindow::UpdateGetWindowInfoCaptionStatus(bool aActiveCaption)
   // Update our internally tracked caption status
   SetPropW(mWnd, kManageWindowInfoProperty, 
     reinterpret_cast<HANDLE>(static_cast<INT_PTR>(aActiveCaption) + 1));
+#endif
 }
 
 /**
@@ -4255,8 +4278,10 @@ nsWindow::DispatchMouseEvent(EventMessage aEventMessage, WPARAM wParam,
       && nsWindowType::eWindowType_toplevel == mWindowType
       // Currently this scheme is used only when pointer events is enabled.
       && gfxPrefs::PointerEventsEnabled()) {
+#ifndef __NT31_SDK__
     InkCollector::sInkCollector->SetTarget(mWnd);
     InkCollector::sInkCollector->SetPointerId(aPointerId);
+#endif
   }
 
   switch (aEventMessage) {
@@ -5424,6 +5449,7 @@ nsWindow::ProcessMessage(UINT msg, WPARAM& wParam, LPARAM& lParam,
     }
     break;
 
+#ifndef __NT31_SDK__
     case MOZ_WM_PEN_LEAVES_HOVER_OF_DIGITIZER:
     {
       LPARAM pos = lParamToClient(::GetMessagePos());
@@ -5437,6 +5463,7 @@ nsWindow::ProcessMessage(UINT msg, WPARAM& wParam, LPARAM& lParam,
       }
     }
     break;
+#endif
 
     case WM_CONTEXTMENU:
     {
@@ -7989,8 +8016,12 @@ nsWindow::WidgetTypeSupportsAcceleration()
   // Also see bug 1150376, D3D11 composition can cause issues on some devices
   // on Windows 7 where presentation fails randomly for windows with drop
   // shadows.
+#ifdef __NT31_SDK__
+  return false;
+#else
   return mTransparencyMode != eTransparencyTransparent &&
          !(IsPopup() && DeviceManagerDx::Get()->IsWARP());
+#endif
 }
 
 void

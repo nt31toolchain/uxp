@@ -96,8 +96,9 @@
 #define NS_IMETHODIMP_(type) type __stdcall
 #define NS_METHOD_(type) type __stdcall
 #define NS_CALLBACK_(_type, _name) _type (__stdcall * _name)
-#ifndef _WIN64
+#if !defined(_WIN64) && !(defined(__NT31_SDK__) && !defined(_M_IX86))
 // Win64 has only one calling convention.  __stdcall will be ignored by the compiler.
+// The same is true for the RISC processors of Windows NT 3.x.
 #define NS_STDCALL __stdcall
 #define NS_HAVE_STDCALL
 #else

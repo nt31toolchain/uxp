@@ -86,7 +86,7 @@ elif CONFIG['CPU_ARCH'] == 'aarch64':
         ASFLAGS += [ '-I%s/media/libvpx/config/linux/arm64/' % TOPSRCDIR ]
         CFLAGS += [ '-I%s/media/libvpx/config/linux/arm64/' % TOPSRCDIR ]
 
-elif CONFIG['CPU_ARCH'] == 'mips32':
+elif CONFIG['CPU_ARCH'] == 'mips32' and not CONFIG['MOZ_NT3_SDK']:
     EXPORTS.vpx += files['MIPS32_EXPORTS']
     SOURCES += files['MIPS32_SOURCES']
     ASFLAGS += [ '-I%s/media/libvpx/config/linux/mips32/' % TOPSRCDIR ]
@@ -138,6 +138,8 @@ if CONFIG['CLANG_CL'] or not CONFIG['_MSC_VER']:
                 SOURCES[f].flags += ['-mssse3']
             if 'sse4.c' in f:
                 SOURCES[f].flags += ['-msse4.1']
+            if 'mmx.c' in f:
+                SOURCES[f].flags += ['-mmmx']
             if 'avx.c' in f:
                 SOURCES[f].flags += ['-mavx']
             if 'avx2.c' in f:

@@ -130,7 +130,8 @@ void ThreadLocalStorage::ThreadExit() {
 // This magic is from http://www.codeproject.com/threads/tls.asp
 // and it works for VC++ 7.0 and later.
 
-#ifdef _WIN64
+// Only x86 has the underscore before a C name.
+#if defined(_WIN64) || !defined(_M_IX86)
 
 // This makes the linker create the TLS directory if it's not already
 // there.  (e.g. if __declspec(thread) is not used).

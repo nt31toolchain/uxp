@@ -30,7 +30,10 @@ namespace gl {
 #include "GLContextProviderImpl.h"
 #undef GL_CONTEXT_PROVIDER_NAME
 
-#ifdef XP_WIN
+// Windows NT 3.x: the build has no OpenGL context for the compositor.
+#if defined(XP_WIN) && defined(__NT31_SDK__)
+  #define GL_CONTEXT_PROVIDER_DEFAULT GLContextProviderNull
+#elif defined(XP_WIN)
   #define GL_CONTEXT_PROVIDER_NAME GLContextProviderWGL
   #include "GLContextProviderImpl.h"
   #undef GL_CONTEXT_PROVIDER_NAME

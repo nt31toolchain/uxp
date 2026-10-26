@@ -100,7 +100,9 @@ __asm__ (
 	"movl  %ebp, %esp\n\t"
 	"popl  %ebp\n\t"
 	"ret\n"
+#ifndef __NT31_SDK__
 	".section .drectve\n\t"
 	".ascii \" -export:NS_InvokeByIndex\"\n\t"
+#endif
 	".text\n\t"
 );

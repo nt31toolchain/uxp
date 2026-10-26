@@ -104,8 +104,10 @@ nsUserInfo::GetDomain(char **aDomain)
   NET_API_STATUS status = NetWkstaGetInfo(nullptr, level, &info);
   if (status == NERR_Success) {
     *aDomain =
-      ToNewUTF8String(nsDependentString(reinterpret_cast<WKSTA_INFO_100 *>(info)->
-                                        wki100_langroup));
+      // The cast: the SDK of Windows NT 3.1 declares the Unicode text of this
+      // structure with a type that depends on UNICODE.
+      ToNewUTF8String(nsDependentString(reinterpret_cast<wchar_t*>(
+        reinterpret_cast<WKSTA_INFO_100 *>(info)->wki100_langroup)));
     NetApiBufferFree(info);
   }
 

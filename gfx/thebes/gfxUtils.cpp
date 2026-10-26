@@ -384,7 +384,7 @@ gfxUtils::ConvertBGRAtoRGBA(uint8_t* aData, uint32_t aLength)
 static CompositionOp
 OptimalFillOp()
 {
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
     if (gfxWindowsPlatform::GetPlatform()->IsDirect2DBackend()) {
         // D2D -really- hates operator source.
         return CompositionOp::OP_OVER;

@@ -18,7 +18,13 @@
 #include "prerror.h"
 #include "sslt.h"
 
-#ifdef XP_WIN
+// The certificate store of the system (enterprise roots, family safety
+// root). Windows NT 3.x has none.
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
+#define MOZ_WIN_CERT_STORE
+#endif
+
+#ifdef MOZ_WIN_CERT_STORE
 #include "windows.h" // this needs to be before the following includes
 #include "wincrypt.h"
 #endif // XP_WIN
@@ -94,7 +100,7 @@ public:
 
   NS_IMETHOD IsCertContentSigningRoot(CERTCertificate* cert, bool& result) = 0;
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
   NS_IMETHOD GetEnterpriseRoots(nsIX509CertList** enterpriseRoots) = 0;
 #endif
 
@@ -151,7 +157,7 @@ public:
 
   NS_IMETHOD IsCertContentSigningRoot(CERTCertificate* cert, bool& result) override;
 
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
   NS_IMETHOD GetEnterpriseRoots(nsIX509CertList** enterpriseRoots) override;
 #endif
 
@@ -187,7 +193,7 @@ private:
 
   void MaybeEnableFamilySafetyCompatibility();
   void MaybeImportEnterpriseRoots();
-#ifdef XP_WIN
+#ifdef MOZ_WIN_CERT_STORE
   void ImportEnterpriseRootsForLocation(DWORD locationFlag);
   nsresult MaybeImportFamilySafetyRoot(PCCERT_CONTEXT certificate,
                                        bool& wasFamilySafetyRoot);

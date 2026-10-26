@@ -6,7 +6,7 @@
 
 #include <stdint.h>
 
-#if defined(_M_IX86) || defined(_M_AMD64)
+#if defined(_M_IX86) || defined(_M_AMD64) || (defined(__NT31_SDK__) && defined(__MIPSEL__))
 
 static uint32_t
 ntohl(uint32_t x)

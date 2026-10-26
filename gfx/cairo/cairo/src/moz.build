@@ -40,8 +40,12 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
         SOURCES += [
             'cairo-d2d-surface.cpp',
         ]
+    # Windows NT 3.x (MOZ_NT3_SDK) has no DirectWrite.
+    if not CONFIG['MOZ_NT3_SDK']:
+        SOURCES += [
+            'cairo-dwrite-font.cpp',
+        ]
     SOURCES += [
-        'cairo-dwrite-font.cpp',
         'cairo-win32-font.c',
         'cairo-win32-surface.c',
     ]

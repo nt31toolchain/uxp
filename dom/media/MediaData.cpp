@@ -14,7 +14,7 @@
 
 #include <stdint.h>
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "mozilla/WindowsVersion.h"
 #include "mozilla/layers/D3D11YCbCrImage.h"
 #endif
@@ -318,7 +318,7 @@ VideoData::CreateAndCopyData(const VideoInfo& aInfo,
                                     0));
   // Currently our decoder only knows how to output to ImageFormat::PLANAR_YCBCR
   // format.
-#if XP_WIN
+#if XP_WIN && !defined(__NT31_SDK__)
   // We disable this code path on Windows 7 due to intermittent crashes with old drivers.
   // See Mozilla bug 1405110.
   if (IsWin8OrLater() && !XRE_IsParentProcess() &&

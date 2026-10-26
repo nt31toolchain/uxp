@@ -26,7 +26,13 @@ EXPORTS.mozilla += [
     'XPCOM.h',
 ]
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+if CONFIG['OS_ARCH'] == 'WINNT' and CONFIG['MOZ_NT3_SDK']:
+    # Windows NT 3.x: no event tracing, and no interception of the file
+    # functions of the system.
+    SOURCES += [
+        'PoisonIOInterposerStub.cpp',
+    ]
+elif CONFIG['OS_ARCH'] == 'WINNT':
     EXPORTS += ['nsWindowsDllInterceptor.h']
     EXPORTS.mozilla += ['perfprobe.h']
     SOURCES += [

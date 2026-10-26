@@ -1852,7 +1852,7 @@ gfxFontGroup::GetDefaultFont()
         nsAutoCString fontInitInfo;
         fontInitInfo.AppendPrintf("no fonts - init: %d fonts: %d loader: %d",
                                   numInits, numFonts, loaderState);
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
         bool dwriteEnabled = gfxWindowsPlatform::GetPlatform()->DWriteEnabled();
         double upTime = (double) GetTickCount();
         fontInitInfo.AppendPrintf(" backend: %s system-uptime: %9.3f sec",

@@ -6,7 +6,9 @@
 #ifndef MOZ_FFVPX_CONFIG_H
 #define MOZ_FFVPX_CONFIG_H
 
-#if defined(XP_WIN)
+#if defined(__NT31_SDK__)
+#include "config_nt3.h"
+#elif defined(XP_WIN)
 // Avoid conflicts with mozilla-config.h
 #if !defined(_MSC_VER)
 #undef HAVE_DIRENT_H

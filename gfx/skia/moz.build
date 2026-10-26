@@ -545,23 +545,33 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
     SOURCES += [
         'skia/src/ports/SkDebug_win.cpp',
         'skia/src/ports/SkFontHost_win.cpp',
-        'skia/src/ports/SkFontMgr_win_dw.cpp',
-        'skia/src/ports/SkFontMgr_win_dw_factory.cpp',
         'skia/src/ports/SkOSFile_win.cpp',
         'skia/src/ports/SkOSLibrary_win.cpp',
-        'skia/src/ports/SkRemotableFontMgr_win_dw.cpp',
-        'skia/src/ports/SkScalerContext_win_dw.cpp',
         'skia/src/ports/SkTLS_win.cpp',
-        'skia/src/ports/SkTypeface_win_dw.cpp',
         'skia/src/utils/SkThreadUtils_win.cpp',
         'skia/src/utils/win/SkAutoCoInitialize.cpp',
-        'skia/src/utils/win/SkDWrite.cpp',
-        'skia/src/utils/win/SkDWriteFontFileStream.cpp',
-        'skia/src/utils/win/SkDWriteGeometrySink.cpp',
         'skia/src/utils/win/SkHRESULT.cpp',
         'skia/src/utils/win/SkIStream.cpp',
     ]
-if CONFIG['INTEL_ARCHITECTURE']:
+    # Windows NT 3.x (MOZ_NT3_SDK) has no DirectWrite.
+    if CONFIG['MOZ_NT3_SDK']:
+        SOURCES += [
+            'skia/src/ports/SkFontMgr_win_gdi_factory.cpp',
+        ]
+    else:
+        SOURCES += [
+            'skia/src/ports/SkFontMgr_win_dw.cpp',
+            'skia/src/ports/SkFontMgr_win_dw_factory.cpp',
+            'skia/src/ports/SkRemotableFontMgr_win_dw.cpp',
+            'skia/src/ports/SkScalerContext_win_dw.cpp',
+            'skia/src/ports/SkTypeface_win_dw.cpp',
+            'skia/src/utils/win/SkDWrite.cpp',
+            'skia/src/utils/win/SkDWriteFontFileStream.cpp',
+            'skia/src/utils/win/SkDWriteGeometrySink.cpp',
+        ]
+# Windows NT 3.x (MOZ_NT3_SDK) does not keep the SSE registers: the portable
+# routines only.
+if CONFIG['INTEL_ARCHITECTURE'] and not CONFIG['MOZ_NT3_SDK']:
     UNIFIED_SOURCES += [
         'skia/src/opts/opts_check_x86.cpp',
     ]
@@ -695,7 +705,7 @@ if CONFIG['_MSC_VER']:
     SOURCES['skia/src/opts/SkOpts_sse41.cpp'].flags += ['-DSK_CPU_SSE_LEVEL=41']
     SOURCES['skia/src/opts/SkOpts_sse42.cpp'].flags += ['-DSK_CPU_SSE_LEVEL=42']
     SOURCES['skia/src/opts/SkOpts_avx.cpp'].flags += ['-DSK_CPU_SSE_LEVEL=51']
-if CONFIG['INTEL_ARCHITECTURE'] and (CONFIG['GNU_CC'] or CONFIG['CLANG_CL']):
+if CONFIG['INTEL_ARCHITECTURE'] and (CONFIG['GNU_CC'] or CONFIG['CLANG_CL']) and not CONFIG['MOZ_NT3_SDK']:
     SOURCES['skia/src/opts/SkBitmapFilter_opts_SSE2.cpp'].flags += CONFIG['SSE2_FLAGS']
     SOURCES['skia/src/opts/SkBitmapProcState_opts_SSE2.cpp'].flags += CONFIG['SSE2_FLAGS']
     SOURCES['skia/src/opts/SkBitmapProcState_opts_SSSE3.cpp'].flags += ['-mssse3']
@@ -708,6 +718,9 @@ elif CONFIG['CPU_ARCH'] == 'arm' and CONFIG['GNU_CC'] and CONFIG['BUILD_ARM_NEON
     DEFINES['SK_ARM_HAS_OPTIONAL_NEON'] = 1
 
 DEFINES['SKIA_IMPLEMENTATION'] = 1
+
+if CONFIG['MOZ_NT3_SDK']:
+    DEFINES['SK_BUILD_NO_OPTS'] = 1
 
 if not CONFIG['MOZ_ENABLE_SKIA_GPU']:
     DEFINES['SK_SUPPORT_GPU'] = 0

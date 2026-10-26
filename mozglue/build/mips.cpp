@@ -45,3 +45,17 @@ namespace mozilla {
     bool isLoongson3 = check_loongson3();
   } // namespace mips_private
 } // namespace mozilla
+
+#ifdef __NT31_SDK__
+#include <windows.h>
+
+// Code of this platform reads unaligned values; a MIPS processor faults on
+// them. With this error mode Windows NT does the access for the whole
+// process, and mozglue loads with each program.
+static struct AlignmentFaultMode {
+  AlignmentFaultMode() {
+    UINT mode = ::SetErrorMode(SEM_NOALIGNMENTFAULTEXCEPT);
+    ::SetErrorMode(mode | SEM_NOALIGNMENTFAULTEXCEPT);
+  }
+} sAlignmentFaultMode;
+#endif

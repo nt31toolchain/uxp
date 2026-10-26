@@ -44,7 +44,7 @@
 #include "CGTextDrawing.h"
 #endif
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "ScaledFontDWrite.h"
 #endif
 
@@ -1404,7 +1404,7 @@ DrawTargetSkia::FillGlyphs(ScaledFont *aFont,
     }
     break;
   }
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   case FontType::DWRITE:
   {
     ScaledFontDWrite* dwriteFont = static_cast<ScaledFontDWrite*>(aFont);

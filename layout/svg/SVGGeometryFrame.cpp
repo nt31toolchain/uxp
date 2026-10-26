@@ -560,7 +560,7 @@ SVGGeometryFrame::GetBBoxContribution(const Matrix &aToBBoxUserspace,
   } else {
     // Get the bounds using a Moz2D Path object (more expensive):
     RefPtr<DrawTarget> tmpDT;
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
     // Unfortunately D2D backed DrawTarget produces bounds with rounding errors
     // when whole number results are expected, even in the case of trivial
     // calculations. To avoid that and meet the expectations of web content we

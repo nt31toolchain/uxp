@@ -58,7 +58,9 @@
 // call isLockfree8() to determine what to do and will stay in sync.
 // (Bug 1146817 tracks the work to improve on this.)
 
-# if defined(__clang__) && defined(__i386)
+// Not for the Windows NT 3.x SDK toolchain: its runtime library has the
+// 64-bit functions (with a lock; the 486 has no instruction for them).
+# if defined(__clang__) && defined(__i386) && !defined(__NT31_SDK__)
 #  undef LOCKFREE8
 # endif
 

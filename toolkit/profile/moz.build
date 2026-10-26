@@ -14,7 +14,8 @@ XPIDL_MODULE = 'toolkitprofile'
 
 UNIFIED_SOURCES += ['nsProfileLock.cpp']
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# Windows NT 3.x (MOZ_NT3_SDK) has no restart manager.
+if CONFIG['OS_ARCH'] == 'WINNT' and not CONFIG['MOZ_NT3_SDK']:
     UNIFIED_SOURCES += ['ProfileUnlockerWin.cpp']
 
 UNIFIED_SOURCES += ['nsToolkitProfileService.cpp']

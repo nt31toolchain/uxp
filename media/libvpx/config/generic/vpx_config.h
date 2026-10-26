@@ -41,7 +41,12 @@
 #define HAVE_LSX 0
 #define HAVE_LASX 0
 #define HAVE_VPX_PORTS 1
+/* Windows NT 3.x for a RISC processor uses this configuration. */
+#ifdef __NT31_SDK__
+#define HAVE_PTHREAD_H 0
+#else
 #define HAVE_PTHREAD_H 1
+#endif
 #define CONFIG_DEPENDENCY_TRACKING 1
 #define CONFIG_EXTERNAL_BUILD 1
 #define CONFIG_INSTALL_DOCS 0

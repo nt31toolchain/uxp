@@ -289,3 +289,13 @@ menulist > menupopup > menuseparator {
   max-width: none !important;
   font: message-box;
 }
+
+@media (-moz-windows-theme: nt3) {
+  menubar > menu[_moz-menuactive="true"]:not([disabled="true"]) {
+    color: HighlightText;
+  }
+
+  menubar > menu[_moz-menuactive="true"][open="true"] {
+    border-width: 2px;
+  }
+}

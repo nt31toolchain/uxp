@@ -996,8 +996,14 @@ GetShellFolderPath(int folder, nsAString& _retval)
 
   LPITEMIDLIST pItemIDList = nullptr;
 
+#ifdef __NT31_SDK__
+  // The shell of Windows NT 3.x has no such folders: the port library
+  // gives a replacement directory.
+  if (SHGetSpecialFolderPathW(nullptr, buf, folder, FALSE)) {
+#else
   if (SUCCEEDED(SHGetSpecialFolderLocation(nullptr, folder, &pItemIDList)) &&
       SHGetPathFromIDListW(pItemIDList, buf)) {
+#endif
     // We're going to use wcslen (wcsnlen not available in msvc7.1) so make
     // sure to null terminate.
     buf[bufLength - 1] = L'\0';

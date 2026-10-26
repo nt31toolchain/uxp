@@ -70,6 +70,14 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa', 'uikit'):
         'ScaledFontMac.cpp',
         'SourceSurfaceCG.cpp',
     ]
+elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and CONFIG['MOZ_NT3_SDK']:
+    # Windows NT 3.x: GDI only, no Direct2D and no DirectWrite.
+    SOURCES += [
+        'JobScheduler_win32.cpp',
+        'NativeFontResourceGDI.cpp',
+        'ScaledFontWin.cpp',
+    ]
+    DEFINES['WIN32'] = True
 elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
     SOURCES += [
         'DrawTargetD2D1.cpp',

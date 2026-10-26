@@ -800,7 +800,10 @@ class TreeMetadataEmitter(LoggingMixin):
             if v in context and context[v]:
                 passthru.variables[v] = context[v]
 
+        # The linker of the Windows NT 3.x SDK toolchain has no delay-load
+        # support for all its targets: these DLLs are normal imports.
         if context.config.substs.get('OS_TARGET') == 'WINNT' and \
+                not context.config.substs.get('MOZ_NT3_SDK') and \
                 context['DELAYLOAD_DLLS']:
             context['LDFLAGS'].extend([('-DELAYLOAD:%s' % dll)
                 for dll in context['DELAYLOAD_DLLS']])

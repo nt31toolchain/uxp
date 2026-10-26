@@ -416,3 +416,21 @@ popupnotificationcontent {
   -moz-image-region: rect(0, 48px, 16px, 32px);
 }
 %endif
+
+/* ::::: Windows NT 3.x ::::: */
+
+@media (-moz-windows-theme: nt3) {
+  window,
+  page,
+  dialog,
+  wizard,
+  prefwindow {
+    appearance: none;
+    background-color: Window;
+    color: WindowText;
+  }
+
+  caption {
+    background-color: Window;
+  }
+}

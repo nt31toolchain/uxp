@@ -174,7 +174,9 @@ StackWalkInitCriticalAddress()
 }
 #endif
 
-#if defined(_WIN32) && (defined(_M_IX86) || defined(_M_AMD64)) // WIN32 x86 stack walking code
+// Not for Windows NT 3.x: its imagehlp.dll has the first version of the
+// interface only.
+#if defined(_WIN32) && (defined(_M_IX86) || defined(_M_AMD64)) && !defined(__NT31_SDK__) // WIN32 x86 stack walking code
 
 #include <windows.h>
 #include <process.h>

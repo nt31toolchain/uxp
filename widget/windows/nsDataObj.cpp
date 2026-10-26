@@ -35,6 +35,7 @@
 #include "nsIContentPolicy.h"
 #include "nsContentUtils.h"
 #include "nsIPrincipal.h"
+#include "imgIEncoder.h"
 #include "nsMimeTypes.h"
 #include "imgITools.h"
 

@@ -132,6 +132,25 @@ has_cpuid_bits(unsigned int level, CPUIDRegister reg, unsigned int bits)
 
 } // namespace
 
+#if defined(__NT31_SDK__) && defined(_M_IX86)
+// Windows NT 3.x does not keep the SSE registers of a thread. Only MMX
+// (level 1, edx bit 23) needs no support of the system.
+extern "C" int __stdcall nt31_SystemKeepsSSE(void);
+
+namespace {
+
+bool
+nt3_has_cpuid_bits(unsigned int level, CPUIDRegister reg, unsigned int bits)
+{
+  bool isMMX = level == 1u && reg == edx && bits == (1u<<23);
+  return (isMMX || nt31_SystemKeepsSSE()) && has_cpuid_bits(level, reg, bits);
+}
+
+} // namespace
+
+#define has_cpuid_bits nt3_has_cpuid_bits
+#endif
+
 namespace mozilla {
 
 namespace sse_private {

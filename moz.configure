@@ -184,7 +184,7 @@ def makensis_progs(target):
 
     return tuple(candidates)
 
-nsis = check_prog('MAKENSISU', makensis_progs)
+nsis = check_prog('MAKENSISU', makensis_progs, allow_missing=True)
 
 # Make sure the version of makensis is up to date.
 @depends_if(nsis)
@@ -210,9 +210,12 @@ def nsis_version(nsis):
     return ver
 
 # And that makensis is 32-bit.
-@depends_if(nsis)
+@depends_if(nsis, host)
 @checking('for 32-bit NSIS')
-def nsis_binary_type(nsis):
+def nsis_binary_type(nsis, host):
+    # A cross build on another system has the makensis of that system.
+    if host.kernel != 'WINNT':
+        return 'yes'
     bin_type = windows_binary_type(nsis)
     if bin_type != 'win32':
         raise FatalCheckError('%s is not a 32-bit Windows application' % nsis)

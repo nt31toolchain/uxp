@@ -8,7 +8,7 @@
 #include "nsCOMPtr.h"
 #include "nsQueryObject.h"
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "ProfileUnlockerWin.h"
 #include "nsAutoPtr.h"
 #endif
@@ -574,6 +574,7 @@ nsresult nsProfileLock::Lock(nsIFile* aProfileDir,
                                   0,
                                   nullptr);
     if (mLockFileHandle == INVALID_HANDLE_VALUE) {
+#ifndef __NT31_SDK__
         if (aUnlocker) {
           RefPtr<mozilla::ProfileUnlockerWin> unlocker(
                                      new mozilla::ProfileUnlockerWin(filePath));
@@ -583,6 +584,7 @@ nsresult nsProfileLock::Lock(nsIFile* aProfileDir,
             unlockerInterface.forget(aUnlocker);
           }
         }
+#endif
         return NS_ERROR_FILE_ACCESS_DENIED;
     }
 #endif

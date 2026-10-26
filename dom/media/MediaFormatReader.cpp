@@ -1449,7 +1449,7 @@ MediaFormatReader::Update(TrackType aTrack)
         nsCString error;
         mVideo.mIsHardwareAccelerated =
           mVideo.mDecoder && mVideo.mDecoder->IsHardwareAccelerated(error);
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
         // D3D11_YCBCR_IMAGE images are GPU based, we try to limit the amount
         // of GPU RAM used.
         VideoData* videoData = static_cast<VideoData*>(output.get());

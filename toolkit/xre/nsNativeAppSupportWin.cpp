@@ -1239,7 +1239,7 @@ void nsNativeAppSupportWin::ParseDDEArg( HSZ args, int index, nsString& aString)
     // Now get the string contents.
     DdeQueryString( mInstance, args, reinterpret_cast<wchar_t*>(temp.BeginWriting()), temp.Length(), CP_WINUNICODE );
     // Parse out the given arg.
-    ParseDDEArg(temp.get(), index, aString);
+    ParseDDEArg(static_cast<const WCHAR*>(temp.get()), index, aString);
     return;
 }
 

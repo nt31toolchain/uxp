@@ -24,6 +24,10 @@
 #include <stdint.h>
 #include <string.h>
 #include <assert.h>
+#ifdef __NT31_SDK__
+int _write(int, const void *, unsigned int);
+#define write _write
+#endif
 #include <arpa/inet.h>
 
 #include <log/logd.h>

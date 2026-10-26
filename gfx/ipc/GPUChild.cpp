@@ -11,7 +11,7 @@
 #include "mozilla/dom/CheckerboardReportService.h"
 #include "mozilla/gfx/gfxVars.h"
 #include "mozilla/Services.h"
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 # include "mozilla/gfx/DeviceManagerDx.h"
 #endif
 

@@ -21,6 +21,9 @@ CPU::CPU()
 }
 
 void CPU::Initialize() {
+#if defined(__NT31_SDK__) && !defined(_M_IX86)
+  // No CPUID instruction on the RISC processors of Windows NT 3.x.
+#else
   int cpu_info[4] = {-1};
   char cpu_string[0x20];
 
@@ -50,6 +53,7 @@ void CPU::Initialize() {
     ext_family_ = (cpu_info[0] >> 20) & 0xff;
     cpu_vendor_ = cpu_string;
   }
+#endif
 }
 
 }  // namespace base

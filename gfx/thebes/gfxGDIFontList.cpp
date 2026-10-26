@@ -913,6 +913,17 @@ gfxGDIFontList::GetDefaultFontForPlatform(const gfxFontStyle* aStyle)
         ff = FindFamily(nsDependentString(logFont.lfFaceName));
     }
 
+#ifdef __NT31_SDK__
+    // Windows NT 3.x has no message font setting and no default GUI font:
+    // the TrueType families of the system.
+    static const char16_t* const kFamilies[] = {
+        u"Arial", u"Times New Roman", u"Courier New", u"Lucida Sans Unicode"
+    };
+    for (size_t i = 0; !ff && i < mozilla::ArrayLength(kFamilies); i++) {
+        ff = FindFamily(nsDependentString(kFamilies[i]));
+    }
+#endif
+
     return ff;
 }
 

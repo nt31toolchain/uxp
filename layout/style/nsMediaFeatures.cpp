@@ -23,6 +23,11 @@
 #include "mozilla/Preferences.h"
 #include "mozilla/StyleSheet.h"
 #include "mozilla/StyleSheetInlines.h"
+#ifdef __NT31_SDK__
+// Not <windows.h>: its macros would change names in the files that the
+// unified build puts behind this one.
+extern "C" __declspec(dllimport) unsigned long __stdcall GetVersion(void);
+#endif
 
 using namespace mozilla;
 
@@ -532,8 +537,16 @@ GetWindowsTheme(nsPresContext* aPresContext, const nsMediaFeature* aFeature,
     nsCSSRuleUtils::GetWindowsThemeIdentifier();
 
   // Classic mode should fail to match.
-  if (windowsThemeId == LookAndFeel::eWindowsTheme_Classic)
+  if (windowsThemeId == LookAndFeel::eWindowsTheme_Classic) {
+#ifdef __NT31_SDK__
+    // Windows NT 3.x has no themes, and its look is not that of the classic
+    // mode of later systems: the theme files have rules for "nt3".
+    if ((::GetVersion() & 0xFF) < 4) {
+      aResult.SetStringValue(NS_LITERAL_STRING("nt3"), eCSSUnit_Ident);
+    }
+#endif
     return NS_OK;
+  }
 
   // Look up the appropriate theme string
   for (size_t i = 0; i < ArrayLength(themeStrings); ++i) {

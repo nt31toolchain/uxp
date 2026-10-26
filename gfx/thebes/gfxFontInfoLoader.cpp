@@ -9,7 +9,7 @@
 #include "nsThreadUtils.h"              // for nsRunnable
 #include "gfxPlatformFontList.h"
 #include "mozilla/gfx/Logging.h"
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include <d3d11.h>
 #endif
 

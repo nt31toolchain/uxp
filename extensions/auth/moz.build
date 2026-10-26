@@ -13,7 +13,8 @@ SOURCES += [
     'nsHttpNegotiateAuth.cpp', # contains constants whose names conflict with constants in other files
 ]
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# Windows NT 3.x (MOZ_NT3_SDK) has no SSPI interface for programs.
+if CONFIG['OS_ARCH'] == 'WINNT' and not CONFIG['MOZ_NT3_SDK']:
     SOURCES += [
         'nsAuthSSPI.cpp',
     ]

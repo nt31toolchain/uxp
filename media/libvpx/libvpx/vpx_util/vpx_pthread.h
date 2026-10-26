@@ -32,7 +32,9 @@ extern "C" {
 typedef HANDLE pthread_t;
 typedef SRWLOCK pthread_mutex_t;
 
-#if _WIN32_WINNT < 0x0600
+// The Windows NT 3.x SDK toolchain has replacements for the locks and the
+// condition variables of Windows Vista.
+#if _WIN32_WINNT < 0x0600 && !defined(__NT31_SDK__)
 #error _WIN32_WINNT must target Windows Vista / Server 2008 or newer.
 #endif
 typedef CONDITION_VARIABLE pthread_cond_t;

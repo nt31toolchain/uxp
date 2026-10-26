@@ -64,11 +64,13 @@ if CONFIG['OS_TARGET'] == 'Darwin':
 if CONFIG['OS_TARGET'] == 'WINNT':
     SOURCES += [
         'cubeb_resampler.cpp',
-        'cubeb_wasapi.cpp',
         'cubeb_winmm.c',
     ]
     DEFINES['USE_WINMM'] = True
-    DEFINES['USE_WASAPI'] = True
+    # Windows NT 3.x (MOZ_NT3_SDK) has the wave functions only.
+    if not CONFIG['MOZ_NT3_SDK']:
+        SOURCES += ['cubeb_wasapi.cpp']
+        DEFINES['USE_WASAPI'] = True
     if CONFIG['_MSC_VER']:
         CXXFLAGS += ['-wd4005'] # C4005: '_USE_MATH_DEFINES' : macro redefinition
 

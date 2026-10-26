@@ -18,7 +18,7 @@
 #include "mozilla/layers/TextureForwarder.h"
 #include "mozilla/layers/TextureClientSharedSurface.h"
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "SharedSurfaceANGLE.h"         // for SurfaceFactory_ANGLEShareHandle
 #include "SharedSurfaceD3D11Interop.h"  // for SurfaceFactory_D3D11Interop
 #include "mozilla/gfx/DeviceManagerDx.h"
@@ -99,7 +99,7 @@ GLScreenBuffer::CreateFactory(GLContext* gl,
                 break;
             }
             case mozilla::layers::LayersBackend::LAYERS_D3D11: {
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
                 // Enable surface sharing only if ANGLE and compositing devices
                 // are both WARP or both not WARP
                 gfx::DeviceManagerDx* dm = gfx::DeviceManagerDx::Get();

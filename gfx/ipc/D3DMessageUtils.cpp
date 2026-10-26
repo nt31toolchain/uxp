@@ -13,7 +13,7 @@ DxgiAdapterDesc::operator ==(const DxgiAdapterDesc& aOther) const
   return memcmp(&aOther, this, sizeof(*this)) == 0;
 }
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 static_assert(sizeof(DxgiAdapterDesc) == sizeof(DXGI_ADAPTER_DESC),
               "DXGI_ADAPTER_DESC doe snot match DxgiAdapterDesc");
 

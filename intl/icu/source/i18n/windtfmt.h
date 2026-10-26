@@ -16,7 +16,7 @@
 
 #include "unicode/utypes.h"
 
-#if U_PLATFORM_USES_ONLY_WIN32_API
+#if U_PLATFORM_USES_ONLY_WIN32_API && !defined(__NT31_SDK__)
 
 #if !UCONFIG_NO_FORMATTING
 

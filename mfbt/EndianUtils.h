@@ -90,6 +90,9 @@
 #    define MOZ_LITTLE_ENDIAN 1
 #  elif defined(_M_ARM)
 #    define MOZ_LITTLE_ENDIAN 1
+#  elif defined(__MIPSEL__)
+     // Windows NT for MIPS.
+#    define MOZ_LITTLE_ENDIAN 1
 #  else
 #    error "CPU type is unknown"
 #  endif

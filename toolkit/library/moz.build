@@ -168,7 +168,7 @@ if CONFIG['MOZ_WMF']:
         'strmiids',
     ]
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+if CONFIG['OS_ARCH'] == 'WINNT' and not CONFIG['MOZ_NT3_SDK']:
     OS_LIBS += [
         'crypt32',
         'shell32',
@@ -247,7 +247,20 @@ if CONFIG['OS_ARCH'] == 'SunOS':
         'sendfile',
     ]
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# The import libraries of the Windows NT 3.1 SDK; the functions of later
+# systems are looked up at run time.
+if CONFIG['MOZ_NT3_SDK']:
+    OS_LIBS += [
+        'shell32',
+        'ole32',
+        'oleaut32',
+        'version',
+        'winspool',
+        'comdlg32',
+        'netapi32',
+        'ws2_32',
+    ]
+elif CONFIG['OS_ARCH'] == 'WINNT':
     OS_LIBS += [
         'shell32',
         'ole32',
@@ -284,7 +297,7 @@ if CONFIG['OS_ARCH'] == 'WINNT':
             'oleacc',
         ]
 
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows' and not CONFIG['MOZ_NT3_SDK']:
     OS_LIBS += [
         'usp10',
         'oleaut32',

@@ -21,7 +21,7 @@
 #include "pk11pub.h"
 #include "secoidt.h"
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__) // no signature check of the system on Windows NT 3.x
 #include <windows.h>
 #include <softpub.h>
 #include <wintrust.h>
@@ -808,7 +808,7 @@ BackgroundFileSaver::ExtractSignatureInfo(const nsAString& filePath)
   nsresult rv;
   nsCOMPtr<nsIX509CertDB> certDB = do_GetService(NS_X509CERTDB_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__) // no signature check of the system on Windows NT 3.x
   // Setup the file to check.
   WINTRUST_FILE_INFO fileToCheck = {0};
   fileToCheck.cbStruct = sizeof(WINTRUST_FILE_INFO);

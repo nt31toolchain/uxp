@@ -182,7 +182,12 @@ private:
    * allowed for Windows 8 and higher.
    */
   static HWND GetOnScreenKeyboardWindow();
-#endif // #ifdef NS_ENABLE_TSF
+#else // #ifdef NS_ENABLE_TSF
+  // No on-screen keyboard without the text services framework.
+  static void MaybeShowOnScreenKeyboard() {}
+  static void MaybeDismissOnScreenKeyboard(nsWindow* aWindow) {}
+  static void DismissOnScreenKeyboard() {}
+#endif // #ifdef NS_ENABLE_TSF #else
 };
 
 } // namespace widget

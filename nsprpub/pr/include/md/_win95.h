@@ -28,6 +28,8 @@
 #define _PR_SI_ARCHITECTURE   "arm"
 #elif defined(_M_ARM64)
 #define _PR_SI_ARCHITECTURE   "aarch64"
+#elif defined(_MIPS_)
+#define _PR_SI_ARCHITECTURE   "mips"
 #else
 #error unknown processor architecture
 #endif

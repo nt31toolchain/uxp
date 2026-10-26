@@ -155,3 +155,19 @@ menulist > menupopup {
   min-width: 0px;
   background-color: -moz-Field;
 }
+
+/* ::::: Windows NT 3.x ::::: */
+
+@media (-moz-windows-theme: nt3) {
+  menupopup,
+  panel:not([type="arrow"]) {
+    appearance: none;
+    border: 1px solid WindowFrame;
+    background: Menu;
+  }
+
+  menupopup > menu > menupopup {
+    margin-inline-start: -1px;
+    margin-top: -1px;
+  }
+}

@@ -37,7 +37,8 @@ void SkTLS::PlatformSetSpecific(void* ptr) {
 
 // Call TLS destructors on thread exit. Code based on Chromium's
 // base/threading/thread_local_storage_win.cc
-#ifdef _WIN64
+// Only x86 has the underscore before a C name.
+#if defined(_WIN64) || !defined(_M_IX86)
 
 #pragma comment(linker, "/INCLUDE:_tls_used")
 #pragma comment(linker, "/INCLUDE:skia_tls_callback")

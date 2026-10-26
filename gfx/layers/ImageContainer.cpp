@@ -32,7 +32,7 @@
 #include "mozilla/gfx/QuartzSupport.h"
 #endif
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #include "gfxWindowsPlatform.h"
 #include <d3d10_1.h>
 #include "mozilla/gfx/DeviceManagerDx.h"
@@ -397,7 +397,7 @@ ImageContainer::NotifyCompositeInternal(const ImageCompositeNotification& aNotif
   }
 }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 D3D11YCbCrRecycleAllocator*
 ImageContainer::GetD3D11YCbCrRecycleAllocator(KnowsCompositor* aAllocator)
 {

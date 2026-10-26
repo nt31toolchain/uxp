@@ -9,7 +9,9 @@
 #include "nsToolkit.h"
 #include "nsThreadUtils.h"
 #include "WinUtils.h"
+#ifndef __NT31_SDK__
 #include "WinTaskbar.h"
+#endif
 #include "WinMouseScrollHandler.h"
 #include "nsWindowDefs.h"
 #include "nsString.h"

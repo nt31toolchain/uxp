@@ -41,6 +41,18 @@
 #define _MIPS_SIM_ABI32		1
 #define _MIPS_SIM_NABI32	2
 #define _MIPS_SIM_ABI64		3
+#elif defined(__NT31_SDK__)
+/* Windows NT: the o32 convention; no such system header. */
+#define _MIPS_SIM_ABI32		1
+#define _MIPS_SIM_NABI32	2
+#define _MIPS_SIM_ABI64		3
+#ifndef _MIPS_SIM
+#define _MIPS_SIM _MIPS_SIM_ABI32
+#endif
+#ifndef LIBFFI_ASM
+typedef int __int32_t;
+typedef unsigned int __uint32_t;
+#endif
 #elif !defined(__OpenBSD__)
 # include <sgidefs.h>
 #endif

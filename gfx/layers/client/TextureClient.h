@@ -232,7 +232,7 @@ protected:
   NS_DECL_OWNINGTHREAD
 };
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 class D3D11TextureData;
 #endif
 
@@ -292,7 +292,7 @@ public:
 
   virtual TextureFlags GetTextureFlags() const { return TextureFlags::NO_FLAGS; }
 
-#ifdef XP_WIN
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
   virtual D3D11TextureData* AsD3D11TextureData() {
     return nullptr;
   }

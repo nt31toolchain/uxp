@@ -48,6 +48,15 @@ if test "$CC_TYPE" = "clang-cl"; then
     CLANG_CL=1
 fi
 
+dnl The Windows NT 3.x SDK toolchain: clang with the Microsoft ABI, options
+dnl in the GNU style, and the SDK paths in its configuration files.
+MOZ_NT3_SDK=
+if test -n "$CLANG_CC" && $CC -dM -E -x c /dev/null 2>/dev/null | grep NT31_SDK_H >/dev/null; then
+    MOZ_NT3_SDK=1
+    AC_DEFINE(MOZ_NT3_SDK)
+fi
+AC_SUBST(MOZ_NT3_SDK)
+
 if test "$GNU_CC"; then
     if `$CC -print-prog-name=ld` -v 2>&1 | grep -c GNU >/dev/null; then
         GCC_USE_GNU_LD=1

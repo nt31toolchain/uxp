@@ -554,6 +554,59 @@ nsLookAndFeel::GetFloatImpl(FloatID aID, float &aResult)
   return res;
 }
 
+#ifdef __NT31_SDK__
+// Windows NT 3.x draws menus, window titles, message boxes and dialogs with
+// the System font and ignores SPI_GETNONCLIENTMETRICS. Lists, fields and
+// the status bar get the smaller variable-pitch font.
+static bool
+IsWindowsNT3()
+{
+  return LOBYTE(LOWORD(::GetVersion())) < 4;
+}
+
+static bool
+GetStockFontNT3(LookAndFeel::FontID anID, LOGFONTW* aLogFont)
+{
+  int stock = SYSTEM_FONT;
+  switch (anID) {
+  case LookAndFeel::eFont_SmallCaption:
+  case LookAndFeel::eFont_StatusBar:
+  case LookAndFeel::eFont_Tooltips:
+  case LookAndFeel::eFont_Field:
+  case LookAndFeel::eFont_List:
+    stock = ANSI_VAR_FONT;
+    break;
+  default:
+    break;
+  }
+  return ::GetObjectW(::GetStockObject(stock), sizeof(LOGFONTW), aLogFont) != 0;
+}
+
+// The stock fonts are bitmap fonts, which the font code here does not
+// draw. Arial is the outline font with the design of these fonts; at
+// their sizes it gives nearly the same picture.
+static void
+ReplaceBitmapFontNT3(HDC aHDC, LOGFONTW* aLogFont)
+{
+  HFONT font = ::CreateFontIndirectW(aLogFont);
+  if (!font) {
+    return;
+  }
+  HGDIOBJ previous = ::SelectObject(aHDC, font);
+  TEXTMETRICW metrics;
+  bool outline = ::GetTextMetricsW(aHDC, &metrics) &&
+                 (metrics.tmPitchAndFamily & TMPF_TRUETYPE);
+  ::SelectObject(aHDC, previous);
+  ::DeleteObject(font);
+  if (!outline) {
+    // The height of the characters without the space above them, as a
+    // character height for the outline font.
+    aLogFont->lfHeight = -(metrics.tmHeight - metrics.tmInternalLeading);
+    wcscpy(aLogFont->lfFaceName, L"Arial");
+  }
+}
+#endif
+
 static bool
 GetSysFontInfo(HDC aHDC, LookAndFeel::FontID anID,
                nsString &aFontName,
@@ -578,6 +631,14 @@ GetSysFontInfo(HDC aHDC, LookAndFeel::FontID anID,
 
   default:
     ncm.cbSize = sizeof(NONCLIENTMETRICSW);
+#ifdef __NT31_SDK__
+    if (IsWindowsNT3()) {
+      if (!GetStockFontNT3(anID, &logFont))
+        return false;
+      ptrLogFont = &logFont;
+      break;
+    }
+#endif
     if (!::SystemParametersInfoW(SPI_GETNONCLIENTMETRICS,
                                  sizeof(ncm), (PVOID)&ncm, 0))
       return false;
@@ -616,6 +677,14 @@ GetSysFontInfo(HDC aHDC, LookAndFeel::FontID anID,
     }
     break;
   }
+
+#ifdef __NT31_SDK__
+  ReplaceBitmapFontNT3(aHDC, ptrLogFont);
+  if (useShellDlg && IsWindowsNT3()) {
+    // No font substitution for the dialog font name on this system.
+    useShellDlg = false;
+  }
+#endif
 
   // Get scaling factor from physical to logical pixels
   double pixelScale = 1.0 / WinUtils::SystemScaleFactor();

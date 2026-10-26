@@ -68,9 +68,10 @@ elif CONFIG['OS_TARGET'] == 'WINNT':
     OS_LIBS += [
         'advapi32',
         'ws2_32',
-        'mswsock',
         'winmm',
     ]
+    if not CONFIG['MOZ_NT3_SDK']:
+        OS_LIBS += ['mswsock']
     DEFINES.update(
         XP_PC=True,
         WIN32=True,
@@ -82,7 +83,7 @@ elif CONFIG['OS_TARGET'] == 'WINNT':
     )
     if CONFIG['CPU_ARCH'] == 'x86_64':
         DEFINES['_AMD64_'] = True
-    else:
+    elif CONFIG['CPU_ARCH'] == 'x86':
         DEFINES['_X86_'] = True
 else:
     error('Not a supported OS_TARGET for NSPR in moz.build: "%s". Cannot build.' % CONFIG['OS_TARGET'])

@@ -17,7 +17,8 @@ UNIFIED_SOURCES += ['nsDownloadManager.cpp']
 # SQLFunctions.cpp cannot be built in unified mode because of Windows headers.
 SOURCES += ['SQLFunctions.cpp']
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# Windows NT 3.x (MOZ_NT3_SDK) has no virus scanner interface.
+if CONFIG['OS_ARCH'] == 'WINNT' and not CONFIG['MOZ_NT3_SDK']:
     # Can't build unified because we need CreateEvent which some IPC code
     # included in LoadContext ends up undefining.
     SOURCES += ['nsDownloadScanner.cpp']

@@ -22,7 +22,9 @@
 #include "mozilla/Services.h"
 
 #if defined(XP_WIN)
+#   ifndef __NT31_SDK__
 #   include "nsWindowsDllInterceptor.h"
+#   endif
 #   include <windows.h>
 #endif
 
@@ -34,7 +36,7 @@ using namespace mozilla;
 
 namespace {
 
-#if defined(_M_IX86) && defined(XP_WIN)
+#if defined(_M_IX86) && defined(XP_WIN) && !defined(__NT31_SDK__)
 
 
 uint32_t sLowVirtualMemoryThreshold = 0;
@@ -379,7 +381,7 @@ namespace AvailableMemoryTracker {
 void
 Activate()
 {
-#if defined(_M_IX86) && defined(XP_WIN)
+#if defined(_M_IX86) && defined(XP_WIN) && !defined(__NT31_SDK__)
   MOZ_ASSERT(sInitialized);
   MOZ_ASSERT(!sHooksActive);
 
@@ -418,7 +420,7 @@ Init()
   // process, because we aren't going to run out of virtual memory, and the
   // system is likely to have a fair bit of physical memory.
 
-#if defined(_M_IX86) && defined(XP_WIN)
+#if defined(_M_IX86) && defined(XP_WIN) && !defined(__NT31_SDK__)
   // Don't register the hooks if we're a build instrumented for PGO: If we're
   // an instrumented build, the compiler adds function calls all over the place
   // which may call VirtualAlloc; this makes it hard to prevent

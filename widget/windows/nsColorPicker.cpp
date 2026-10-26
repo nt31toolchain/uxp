@@ -125,7 +125,11 @@ AsyncColorChooser::Run()
     options.Flags         = CC_RGBINIT | CC_FULLOPEN | CC_ENABLEHOOK;
     options.rgbResult     = mInitialColor;
     options.lpCustColors  = sCustomColors;
+#ifdef __NT31_SDK__
+    options.lpfnHook      = (LPCCHOOKPROC)HookProc;
+#else
     options.lpfnHook      = HookProc;
+#endif
 
     mColor = ChooseColor(&options) ? options.rgbResult : mInitialColor;
   } else {

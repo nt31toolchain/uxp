@@ -5,8 +5,13 @@
 
 SOURCES += [
     'nsHapticFeedback.cpp',
-    'WindowsLocationProvider.cpp'
 ]
+
+# Windows NT 3.x (MOZ_NT3_SDK) has no location interface.
+if not CONFIG['MOZ_NT3_SDK']:
+    SOURCES += [
+        'WindowsLocationProvider.cpp'
+    ]
 
 LOCAL_INCLUDES += [
     '/dom/geolocation'

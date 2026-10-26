@@ -27,7 +27,9 @@
 #include "SkString.h"
 #include "SkTemplates.h"
 #include "SkTypeface_win.h"
+#ifndef __NT31_SDK__
 #include "SkTypeface_win_dw.h"
+#endif
 #include "SkTypefaceCache.h"
 #include "SkUtils.h"
 
@@ -333,6 +335,7 @@ SkTypeface* SkCreateTypefaceFromLOGFONT(const LOGFONT& origLF) {
  * This guy is public.
  */
 
+#ifndef __NT31_SDK__
 SkTypeface* SkCreateTypefaceFromDWriteFont(IDWriteFactory* aFactory,
                                            IDWriteFontFace* aFontFace,
                                            SkFontStyle aStyle,
@@ -340,6 +343,7 @@ SkTypeface* SkCreateTypefaceFromDWriteFont(IDWriteFactory* aFactory,
 {
   return DWriteFontTypeface::Create(aFactory, aFontFace, aStyle, aForceGDI);
 }
+#endif
 
 /**
  *  The created SkTypeface takes ownership of fontMemResource.

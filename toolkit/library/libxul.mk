@@ -29,10 +29,15 @@ ifeq ($(OS_ARCH),SunOS)
 OS_LDFLAGS += -Wl,-z,defs
 endif
 
+ifdef MOZ_NT3_SDK
+# The exports in the order of their addresses, as dumpbin gives them.
+get_first_and_last = llvm-readobj --coff-exports $1 | awk '/Name:/ { name = $$2 } /RVA:/ { printf "%12s %s\n", $$2, name }' | grep _NSModule@@ | sort | sed -n 's/^.*?\([^@]*\)@@.*$$/\1/;1p;$$p'
+else
 ifdef _MSC_VER
 get_first_and_last = dumpbin -exports $1 | grep _NSModule@@ | sort -k 3 | sed -n 's/^.*?\([^@]*\)@@.*$$/\1/;1p;$$p'
 else
 get_first_and_last = $(TOOLCHAIN_PREFIX)nm -g $1 | grep _NSModule$$ | grep -vw refptr | sort | sed -n 's/^.* _*\([^ ]*\)$$/\1/;1p;$$p'
+endif
 endif
 
 LOCAL_CHECKS = test "$$($(get_first_and_last) | xargs echo)" != "start_kPStaticModules_NSModule end_kPStaticModules_NSModule" && echo "NSModules are not ordered appropriately" && exit 1 || exit 0

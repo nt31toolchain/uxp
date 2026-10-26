@@ -19,6 +19,10 @@ def generate(output, idlFilename, preprocessorHeader):
     print(idlFilename)
     sys.stdout.flush()
     cpp = list(buildconfig.substs['CPP'])
+    if buildconfig.substs.get('MOZ_NT3_SDK'):
+        # The configuration files of this toolchain include C headers in
+        # each file. The input here is not C.
+        cpp.append('--no-default-config')
     cpp += shellutil.split(buildconfig.substs['ACDEFINES'])
     cpp.append(preprocessorHeader)
     preprocessed = subprocess.check_output(cpp)

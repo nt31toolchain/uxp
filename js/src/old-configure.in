@@ -138,7 +138,9 @@ WINVER=601
 
 case "$target" in
 *-mingw*)
-    if test "$GCC" != "yes"; then
+    if test -n "$MOZ_NT3_SDK"; then
+        WINVER=
+    elif test "$GCC" != "yes"; then
         # Check to see if we are really running in a msvc environemnt
         _WIN32_MSVC=1
 
@@ -253,10 +255,12 @@ case "$target" in
         fi
     fi # !GNU_CC
 
+    if test -n "$WINVER"; then
     AC_DEFINE_UNQUOTED(WINVER,0x$WINVER)
     AC_DEFINE_UNQUOTED(_WIN32_WINNT,0x$WINVER)
     # Require OS features provided by IE 6.0 SP2 (XP SP2)
     AC_DEFINE_UNQUOTED(_WIN32_IE,0x0603)
+    fi
 
     ;;
 esac
@@ -466,6 +470,7 @@ if test "$GNU_CC"; then
     WARNINGS_AS_ERRORS='-Werror'
     DSO_CFLAGS=''
     DSO_PIC_CFLAGS='-fPIC'
+    if test -z "$MOZ_NT3_SDK"; then
     ASFLAGS="$ASFLAGS -fPIC"
     AC_MSG_CHECKING([for --noexecstack option to as])
     _SAVE_CFLAGS=$CFLAGS
@@ -496,6 +501,7 @@ if test "$GNU_CC"; then
                   [NSPR_LDFLAGS="$NSPR_LDFLAGS -Wl,--build-id"],
                   AC_MSG_RESULT([no])
                   LDFLAGS=$_SAVE_LDFLAGS)
+    fi
 
     _DEFINES_CFLAGS='-include $(topobjdir)/js/src/js-confdefs.h -DMOZILLA_CLIENT'
     _USE_CPP_INCLUDE_FLAG=1
@@ -672,7 +678,25 @@ case "$target" in
     DSO_PIC_CFLAGS=
     DLL_SUFFIX=.dll
     RC=rc.exe
-    if test -n "$GNU_CC" -o -n "$CLANG_CC"; then
+    if test -n "$MOZ_NT3_SDK"; then
+        TARGET_COMPILER_ABI=msvc
+        DSO_LDOPTS='-shared'
+        MKSHLIB='$(CXX) $(DSO_LDOPTS) -o $@'
+        MKCSHLIB='$(CC) $(DSO_LDOPTS) -o $@'
+        RC='$(WINDRES)'
+        case "$target_cpu" in
+        i*86) RCFLAGS="-O coff --target=${target_cpu}-pc-windows-msvc" ;;
+        *) RCFLAGS="-O coff --target=${target_cpu}-windows-msvc" ;;
+        esac
+        LIBS="$LIBS -lgdi32 -lwinmm -lwsock32 -luser32 -ladvapi32"
+        MOZ_FIX_LINK_PATHS=
+        DLL_PREFIX=
+        IMPORT_LIB_SUFFIX=lib
+        # A program with a window has the subsystem of windows; the
+        # programs start at wmain (nsWindowsWMain.cpp).
+        WIN32_CONSOLE_EXE_LDFLAGS=-Wl,/subsystem:console
+        WIN32_GUI_EXE_LDFLAGS="-Wl,/subsystem:windows -Wl,/entry:wmainCRTStartup"
+    elif test -n "$GNU_CC" -o -n "$CLANG_CC"; then
         CC="$CC -mwindows"
         CXX="$CXX -mwindows"
         CPP="$CPP -mwindows"
@@ -866,7 +890,9 @@ case "$target" in
 
     case "$target" in
     i*86-*)
-        if test -n "$GNU_CC"; then
+        if test -n "$MOZ_NT3_SDK"; then
+            :
+        elif test -n "$GNU_CC"; then
             CFLAGS="$CFLAGS -mstackrealign -fno-keep-inline-dllexport"
             CXXFLAGS="$CXXFLAGS -mstackrealign -fno-keep-inline-dllexport"
             LDFLAGS="$LDFLAGS -Wl,--large-address-aware"
@@ -2267,6 +2293,15 @@ AC_DEFINE(NO_NSPR_10_SUPPORT)
 
 dnl Spit out some output
 dnl ========================================================
+dnl The top-level configure does this for a build of the whole tree.
+if test -n "$JS_STANDALONE"; then
+MOZ_SHARED_ICU=
+if test "$OS_ARCH" = "WINNT"; then
+  MOZ_SHARED_ICU=1
+fi
+MOZ_CONFIG_ICU()
+fi
+
 MOZ_CREATE_CONFIG_STATUS()
 
 if test "$JS_STANDALONE"; then

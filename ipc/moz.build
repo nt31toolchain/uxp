@@ -19,5 +19,7 @@ if CONFIG['MOZ_ENABLE_NPAPI']:
 if CONFIG['MOZ_ENABLE_DBUS']:
     DIRS += ['dbus']
 
-if CONFIG['OS_ARCH'] == 'WINNT':
+# Not for Windows NT 3.x (MOZ_NT3_SDK): the COM marshaling helpers need
+# interfaces of later systems.
+if CONFIG['OS_ARCH'] == 'WINNT' and not CONFIG['MOZ_NT3_SDK']:
     DIRS += ['mscom']

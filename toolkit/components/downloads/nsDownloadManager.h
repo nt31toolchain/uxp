@@ -6,7 +6,7 @@
 #ifndef downloadmanager___h___
 #define downloadmanager___h___
 
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(__NT31_SDK__)
 #define DOWNLOAD_SCANNER
 #endif
 
