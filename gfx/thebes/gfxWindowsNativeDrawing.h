@@ -9,6 +9,7 @@
 #include <windows.h>
 
 #include "gfxContext.h"
+#include "gfxImageSurface.h"
 #include "gfxWindowsSurface.h"
 
 class gfxWindowsNativeDrawing {
@@ -83,6 +84,9 @@ public:
     void PaintToContext();
 
 private:
+    HDC BeginBitmapDrawing();
+    already_AddRefed<gfxImageSurface> EndBitmapDrawing();
+    void DeleteBitmap();
 
     RefPtr<gfxContext> mContext;
     gfxRect mNativeRect;
@@ -108,6 +112,11 @@ private:
     // saved state
     RefPtr<gfxWindowsSurface> mWinSurface, mBlackSurface, mWhiteSurface;
     HDC mDC;
+    // Without DIB sections (Windows NT 3.1): a compatible bitmap, read into
+    // an image after each pass.
+    HDC mBitmapDC;
+    HBITMAP mBitmap, mOldBitmap;
+    RefPtr<gfxImageSurface> mBlackImage, mWhiteImage;
     XFORM mOldWorldTransform;
     POINT mOrigViewportOrigin;
     mozilla::gfx::IntSize mTempSurfaceSize;

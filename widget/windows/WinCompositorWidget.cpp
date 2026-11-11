@@ -12,6 +12,8 @@
 #include "mozilla/layers/Compositor.h"
 #include "mozilla/widget/PlatformWidgetTypes.h"
 #include "nsWindow.h"
+#include "gfxImageSurface.h"
+#include "WinUtils.h"
 #include "VsyncDispatcher.h"
 
 #ifndef __NT31_SDK__
@@ -97,9 +99,21 @@ WinCompositorWidget::StartRemoteDrawing()
     if (!dc) {
       return nullptr;
     }
-    uint32_t flags = (mTransparencyMode == eTransparencyOpaque) ? 0 :
-        gfxWindowsSurface::FLAG_IS_TRANSPARENT;
-    surf = new gfxWindowsSurface(dc, flags);
+    if (!WinUtils::HasDIBSections()) {
+      // The compositor draws only the changed parts: the image keeps the
+      // others from the frames before.
+      RECT client;
+      ::GetClientRect(mWnd, &client);
+      IntSize clientSize(client.right - client.left, client.bottom - client.top);
+      if (!mRemoteImage || mRemoteImage->GetSize() != clientSize) {
+        mRemoteImage = new gfxImageSurface(clientSize, SurfaceFormat::X8R8G8B8_UINT32);
+      }
+      surf = mRemoteImage;
+    } else {
+      uint32_t flags = (mTransparencyMode == eTransparencyOpaque) ? 0 :
+          gfxWindowsSurface::FLAG_IS_TRANSPARENT;
+      surf = new gfxWindowsSurface(dc, flags);
+    }
   }
 
   IntSize size = surf->GetSize();
@@ -124,6 +138,9 @@ WinCompositorWidget::EndRemoteDrawing()
   if (mTransparencyMode == eTransparencyTransparent) {
     MOZ_ASSERT(mTransparentSurface);
     RedrawTransparentWindow();
+  }
+  if (mRemoteImage && mCompositeDC) {
+    WinUtils::CopyImageToDC(mCompositeDC, mRemoteImage);
   }
   if (mCompositeDC) {
     FreeWindowSurface(mCompositeDC);

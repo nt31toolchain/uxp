@@ -99,6 +99,9 @@ if CONFIG['OS_ARCH'] == 'Linux' and 'lib64' in CONFIG['libdir']:
 
 DEFINES['GRE_MILESTONE'] = CONFIG['GRE_MILESTONE']
 
+if CONFIG['MOZ_NT3_SDK']:
+    DEFINES['MOZ_APP_DISPLAYNAME'] = '"%s"' % CONFIG['MOZ_APP_DISPLAYNAME']
+
 for var in ('APP_VERSION', 'APP_ID'):
     DEFINES[var] = CONFIG['MOZ_%s' % var]
 

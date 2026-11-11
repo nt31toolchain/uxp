@@ -616,6 +616,10 @@ if CONFIG['JS_HAS_CTYPES']:
             '!ctypes/libffi/include',
             'ctypes/libffi/src/%s' % CONFIG['FFI_TARGET_DIR'],
         ]
+    else:
+        # The system libffi of a cross build is not in the default
+        # include path of the compiler.
+        CXXFLAGS += CONFIG['MOZ_FFI_CFLAGS']
 
 if CONFIG['MOZ_VTUNE']:
     SOURCES += [

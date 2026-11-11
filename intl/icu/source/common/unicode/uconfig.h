@@ -388,12 +388,7 @@
  * @internal ICU 64
  */
 #ifndef UCONFIG_USE_WINDOWS_LCID_MAPPING_API
-#   ifdef __NT31_SDK__
-        /* Windows NT 3.x has locale identifiers only, no locale names. */
-#       define UCONFIG_USE_WINDOWS_LCID_MAPPING_API 0
-#   else
-#       define UCONFIG_USE_WINDOWS_LCID_MAPPING_API 1
-#   endif
+#   define UCONFIG_USE_WINDOWS_LCID_MAPPING_API 1
 #endif
 
 /* i18n library switches ---------------------------------------------------- */

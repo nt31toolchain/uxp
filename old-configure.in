@@ -585,14 +585,21 @@ if test "$GNU_CC"; then
       ;;
 
     ppc*)
-      AC_MSG_CHECKING([whether we can enable AltiVec support])
       HAVE_ALTIVEC=
-      _SAVE_CFLAGS=$CFLAGS
-      CFLAGS="$CFLAGS -maltivec"
-      AC_TRY_COMPILE(,,AC_MSG_RESULT([yes])
-                       [HAVE_ALTIVEC=1],
-                       AC_MSG_RESULT([no]))
-      CFLAGS=$_SAVE_CFLAGS
+      if test -n "$MOZ_NT3_SDK"; then
+        # No Windows NT PowerPC CPU (601/603/604) has AltiVec. A compile
+        # test only checks the assembler, so do not run it.
+        AC_MSG_CHECKING([whether we can enable AltiVec support])
+        AC_MSG_RESULT([no (not available on any Windows NT PowerPC CPU)])
+      else
+        AC_MSG_CHECKING([whether we can enable AltiVec support])
+        _SAVE_CFLAGS=$CFLAGS
+        CFLAGS="$CFLAGS -maltivec"
+        AC_TRY_COMPILE(,,AC_MSG_RESULT([yes])
+                         [HAVE_ALTIVEC=1],
+                         AC_MSG_RESULT([no]))
+        CFLAGS=$_SAVE_CFLAGS
+      fi
       ;;
     esac
 

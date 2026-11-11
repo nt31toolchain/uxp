@@ -12,6 +12,8 @@
 
 #include "gfxPlatform.h"
 #include "gfxUtils.h"
+#include "gfxImageSurface.h"
+#include "mozilla/UniquePtrExtensions.h"
 #include "nsWindow.h"
 #include "nsWindowDefs.h"
 #include "KeyboardLayout.h"
@@ -2186,6 +2188,52 @@ WinUtils::GetAppInitDLLs(nsAString& aOutput)
     token = wcstok_s(nullptr, kDelimiters, &tokenContext);
   }
   return true;
+}
+
+/* static */ bool
+WinUtils::HasDIBSections()
+{
+  static const bool sHas = [] {
+    BITMAPINFOHEADER header = {};
+    header.biSize = sizeof(header);
+    header.biWidth = 1;
+    header.biHeight = 1;
+    header.biPlanes = 1;
+    header.biBitCount = 32;
+    header.biCompression = BI_RGB;
+    void* bits = nullptr;
+    HBITMAP bitmap = ::CreateDIBSection(nullptr, reinterpret_cast<BITMAPINFO*>(&header),
+                                        DIB_RGB_COLORS, &bits, nullptr, 0);
+    if (bitmap) {
+      ::DeleteObject(bitmap);
+    }
+    return bitmap != nullptr;
+  }();
+  return sHas;
+}
+
+/* static */ void
+WinUtils::CopyImageToDC(HDC aDC, gfxImageSurface* aImage)
+{
+  IntSize size = aImage->GetSize();
+  int32_t rowBytes = size.width * 4;
+  UniquePtr<uint8_t[]> rows = MakeUniqueFallible<uint8_t[]>(rowBytes * size.height);
+  if (!rows) {
+    return;
+  }
+  for (int32_t y = 0; y < size.height; y++) {
+    memcpy(rows.get() + (size.height - 1 - y) * rowBytes,
+           aImage->Data() + y * aImage->Stride(), rowBytes);
+  }
+  BITMAPINFOHEADER header = {};
+  header.biSize = sizeof(header);
+  header.biWidth = size.width;
+  header.biHeight = size.height;
+  header.biPlanes = 1;
+  header.biBitCount = 32;
+  header.biCompression = BI_RGB;
+  ::SetDIBitsToDevice(aDC, 0, 0, size.width, size.height, 0, 0, 0, size.height,
+                      rows.get(), reinterpret_cast<BITMAPINFO*>(&header), DIB_RGB_COLORS);
 }
 
 } // namespace widget

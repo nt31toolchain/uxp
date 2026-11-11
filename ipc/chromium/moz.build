@@ -141,10 +141,10 @@ else:
     LOCAL_INCLUDES += ['src/third_party/libevent/linux']
 
 ost = CONFIG['OS_TEST']
-# Windows NT 3.x for MIPS (MOZ_NT3_SDK) has no compiler type with own
-# atomic operations in base/atomicops.h.
+# Windows NT 3.x for MIPS and PowerPC (MOZ_NT3_SDK) has no compiler type
+# with own atomic operations in base/atomicops.h.
 if ('86' not in ost and 'arm' not in ost and 'aarch64' != ost and 'mips' not in ost) or \
-   (CONFIG['MOZ_NT3_SDK'] and 'mips' in ost):
+   (CONFIG['MOZ_NT3_SDK'] and ('mips' in ost or 'powerpc' in ost)):
     SOURCES += [
         'src/base/atomicops_internals_mutex.cc',
     ]

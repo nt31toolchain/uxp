@@ -13,6 +13,7 @@
 #include "gfxPattern.h"
 #include "mozilla/gfx/2D.h"
 #include "mozilla/gfx/Helpers.h"
+#include "mozilla/UniquePtrExtensions.h"
 #include "gfx2DGlue.h"
 
 #include "cairo.h"
@@ -38,7 +39,8 @@ enum {
 gfxWindowsNativeDrawing::gfxWindowsNativeDrawing(gfxContext* ctx,
                                                  const gfxRect& nativeRect,
                                                  uint32_t nativeDrawFlags)
-    : mContext(ctx), mNativeRect(nativeRect), mNativeDrawFlags(nativeDrawFlags), mRenderState(RENDER_STATE_INIT)
+    : mContext(ctx), mNativeRect(nativeRect), mNativeDrawFlags(nativeDrawFlags), mRenderState(RENDER_STATE_INIT),
+      mBitmapDC(nullptr), mBitmap(nullptr), mOldBitmap(nullptr)
 {
 }
 
@@ -180,6 +182,12 @@ gfxWindowsNativeDrawing::BeginNativeDrawing()
         // we can later call GetImageSurface on it.
         mWinSurface = new gfxWindowsSurface(mTempSurfaceSize);
         mDC = mWinSurface->GetDC();
+        if (!mDC) {
+            mWinSurface = nullptr;
+            mDC = BeginBitmapDrawing();
+            if (!mDC)
+                return nullptr;
+        }
 
         RECT r = { 0, 0, mTempSurfaceSize.width, mTempSurfaceSize.height };
         if (mRenderState == RENDER_STATE_ALPHA_RECOVERY_BLACK)
@@ -237,11 +245,15 @@ gfxWindowsNativeDrawing::EndNativeDrawing()
 
         mRenderState = RENDER_STATE_NATIVE_DRAWING_DONE;
     } else if (mRenderState == RENDER_STATE_ALPHA_RECOVERY_BLACK) {
+        if (mBitmapDC)
+            mBlackImage = EndBitmapDrawing();
         mBlackSurface = mWinSurface;
         mWinSurface = nullptr;
 
         mRenderState = RENDER_STATE_ALPHA_RECOVERY_BLACK_DONE;
     } else if (mRenderState == RENDER_STATE_ALPHA_RECOVERY_WHITE) {
+        if (mBitmapDC)
+            mWhiteImage = EndBitmapDrawing();
         mWhiteSurface = mWinSurface;
         mWinSurface = nullptr;
 
@@ -258,9 +270,9 @@ gfxWindowsNativeDrawing::PaintToContext()
         // nothing to do, it already went to the context
         mRenderState = RENDER_STATE_DONE;
     } else if (mRenderState == RENDER_STATE_ALPHA_RECOVERY_WHITE_DONE) {
-        RefPtr<gfxImageSurface> black = mBlackSurface->GetAsImageSurface();
-        RefPtr<gfxImageSurface> white = mWhiteSurface->GetAsImageSurface();
-        if (!gfxAlphaRecovery::RecoverAlpha(black, white)) {
+        RefPtr<gfxImageSurface> black = mBlackSurface ? mBlackSurface->GetAsImageSurface() : mBlackImage;
+        RefPtr<gfxImageSurface> white = mWhiteSurface ? mWhiteSurface->GetAsImageSurface() : mWhiteImage;
+        if (!black || !white || !gfxAlphaRecovery::RecoverAlpha(black, white)) {
             NS_ERROR("Alpha recovery failure");
             return;
         }
@@ -290,6 +302,64 @@ gfxWindowsNativeDrawing::PaintToContext()
     } else {
         NS_ERROR("Invalid RenderState in gfxWindowsNativeDrawing::PaintToContext");
     }
+}
+
+HDC
+gfxWindowsNativeDrawing::BeginBitmapDrawing()
+{
+    HDC screen = ::GetDC(nullptr);
+    mBitmapDC = ::CreateCompatibleDC(screen);
+    mBitmap = ::CreateCompatibleBitmap(screen, mTempSurfaceSize.width, mTempSurfaceSize.height);
+    ::ReleaseDC(nullptr, screen);
+    if (!mBitmapDC || !mBitmap) {
+        DeleteBitmap();
+        return nullptr;
+    }
+    mOldBitmap = (HBITMAP) ::SelectObject(mBitmapDC, mBitmap);
+    return mBitmapDC;
+}
+
+already_AddRefed<gfxImageSurface>
+gfxWindowsNativeDrawing::EndBitmapDrawing()
+{
+    ::SelectObject(mBitmapDC, mOldBitmap);
+    int32_t width = mTempSurfaceSize.width, height = mTempSurfaceSize.height;
+    int32_t rowBytes = width * 4;
+    UniquePtr<uint8_t[]> rows = MakeUniqueFallible<uint8_t[]>(rowBytes * height);
+    BITMAPINFOHEADER header = {};
+    header.biSize = sizeof(header);
+    header.biWidth = width;
+    header.biHeight = height;
+    header.biPlanes = 1;
+    header.biBitCount = 32;
+    header.biCompression = BI_RGB;
+    RefPtr<gfxImageSurface> image =
+        new gfxImageSurface(mTempSurfaceSize, SurfaceFormat::X8R8G8B8_UINT32);
+    if (rows && !image->CairoStatus() &&
+        ::GetDIBits(mBitmapDC, mBitmap, 0, height, rows.get(),
+                    reinterpret_cast<BITMAPINFO*>(&header), DIB_RGB_COLORS) == height) {
+        for (int32_t y = 0; y < height; y++) {
+            memcpy(image->Data() + y * image->Stride(),
+                   rows.get() + (height - 1 - y) * rowBytes, rowBytes);
+        }
+        image->MarkDirty();
+    } else {
+        image = nullptr;
+    }
+    DeleteBitmap();
+    return image.forget();
+}
+
+void
+gfxWindowsNativeDrawing::DeleteBitmap()
+{
+    if (mBitmap)
+        ::DeleteObject(mBitmap);
+    if (mBitmapDC)
+        ::DeleteDC(mBitmapDC);
+    mBitmap = nullptr;
+    mBitmapDC = nullptr;
+    mOldBitmap = nullptr;
 }
 
 void

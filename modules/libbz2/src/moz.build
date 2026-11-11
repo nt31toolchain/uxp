@@ -21,25 +21,27 @@ csrcs = [
 HOST_SOURCES += csrcs
 HostLibrary('hostbz2')
 
-Library('bz2')
+# With MOZ_SYSTEM_BZ2 (Windows NT 3.x) only hostbz2 is built here.
+if not CONFIG['MOZ_SYSTEM_BZ2']:
+    Library('bz2')
 
-UNIFIED_SOURCES += [
-    'blocksort.c',
-    'bzlib.c',
-    'compress.c',
-    'crctable.c',
-    'decompress.c',
-    'huffman.c',
-    'randtable.c',
-]
+    UNIFIED_SOURCES += [
+        'blocksort.c',
+        'bzlib.c',
+        'compress.c',
+        'crctable.c',
+        'decompress.c',
+        'huffman.c',
+        'randtable.c',
+    ]
 
-FORCE_STATIC_LIB = True
+    FORCE_STATIC_LIB = True
 
-# This is defined by the bzip2-1.0.3 Makefile.  It appears to be used to
-# configure GLIBC to support large files.  This isn't something we care about
-# at this stage, since we're only interested in the streaming API, but we
-# define it here anyways for consistency.
-DEFINES['_FILE_OFFSET_BITS'] = 64
+    # This is defined by the bzip2-1.0.3 Makefile.  It appears to be used to
+    # configure GLIBC to support large files.  This isn't something we care about
+    # at this stage, since we're only interested in the streaming API, but we
+    # define it here anyways for consistency.
+    DEFINES['_FILE_OFFSET_BITS'] = 64
 
-if CONFIG['OS_ARCH'] == 'WINNT':
-    USE_STATIC_LIBS = True
+    if CONFIG['OS_ARCH'] == 'WINNT':
+        USE_STATIC_LIBS = True

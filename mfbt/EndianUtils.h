@@ -93,6 +93,9 @@
 #  elif defined(__MIPSEL__)
      // Windows NT for MIPS.
 #    define MOZ_LITTLE_ENDIAN 1
+#  elif defined(_PPC_)
+     // Windows NT for PowerPC, little endian.
+#    define MOZ_LITTLE_ENDIAN 1
 #  else
 #    error "CPU type is unknown"
 #  endif

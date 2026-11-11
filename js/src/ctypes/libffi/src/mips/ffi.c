@@ -36,9 +36,6 @@
 #    define USE__BUILTIN___CLEAR_CACHE 1
 #  endif
 #endif
-#if defined(__NT31_SDK__) && !defined(USE__BUILTIN___CLEAR_CACHE)
-#  define USE__BUILTIN___CLEAR_CACHE 1
-#endif
 
 #ifndef USE__BUILTIN___CLEAR_CACHE
 #  if defined(__OpenBSD__)

@@ -101,6 +101,7 @@ private:
   mozilla::Mutex mTransparentSurfaceLock;
   nsTransparencyMode mTransparencyMode;
   RefPtr<gfxASurface> mTransparentSurface;
+  RefPtr<gfxImageSurface> mRemoteImage;
   HDC mMemoryDC;
   HDC mCompositeDC;
 

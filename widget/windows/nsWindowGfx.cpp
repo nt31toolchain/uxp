@@ -325,6 +325,21 @@ bool nsWindow::OnPaint(HDC aDC, uint32_t aNestingLevel)
             targetSurface = mBasicLayersSurface->EnsureTransparentSurface();
           }
 
+          RECT clientRect;
+          ::GetClientRect(mWnd, &clientRect);
+          RefPtr<gfxImageSurface> targetSurfaceImage;
+          if (!targetSurface && !WinUtils::HasDIBSections()) {
+            targetSurfaceImage =
+              new gfxImageSurface(IntSize(clientRect.right - clientRect.left,
+                                          clientRect.bottom - clientRect.top),
+                                  SurfaceFormat::X8R8G8B8_UINT32);
+            if (targetSurfaceImage->CairoStatus()) {
+              targetSurfaceImage = nullptr;
+            } else {
+              targetSurface = targetSurfaceImage;
+            }
+          }
+
           RefPtr<gfxWindowsSurface> targetSurfaceWin;
           if (!targetSurface)
           {
@@ -375,6 +390,10 @@ bool nsWindow::OnPaint(HDC aDC, uint32_t aNestingLevel)
               setupLayerManager(this, thebesContext, doubleBuffering);
             result = listener->PaintWindow(
               this, LayoutDeviceIntRegion::FromUnknownRegion(region));
+          }
+
+          if (targetSurfaceImage) {
+            WinUtils::CopyImageToDC(hDC, targetSurfaceImage);
           }
 
           if (eTransparencyTransparent == mTransparencyMode) {

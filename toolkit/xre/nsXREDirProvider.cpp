@@ -985,6 +985,33 @@ nsXREDirProvider::DoShutdown()
 }
 
 #ifdef XP_WIN
+#ifdef __NT31_SDK__
+// The profile needs long file names, which the FAT file system of Windows
+// NT 3.1 does not have: the program ends with a message.
+static void
+EnsureLongFileNames(const wchar_t* aPath)
+{
+  wchar_t root[4] = { aPath[0], L':', L'\\', L'\0' };
+  DWORD maximum = 0;
+
+  if (aPath[0] == L'\0' || aPath[1] != L':' ||
+      !GetVolumeInformationW(root, nullptr, 0, nullptr, &maximum, nullptr,
+                             nullptr, 0) ||
+      maximum >= 255) {
+    return;
+  }
+
+  nsAutoString text;
+  text.AssignLiteral(u"" MOZ_APP_DISPLAYNAME
+                     u" is unable to create a profile directory under ");
+  text.Append(aPath);
+  text.AppendLiteral(u", the file system does not support long file names.");
+  MessageBoxW(nullptr, text.get(), L"" MOZ_APP_DISPLAYNAME,
+              MB_OK | MB_ICONSTOP);
+  exit(1);
+}
+#endif
+
 static nsresult
 GetShellFolderPath(int folder, nsAString& _retval)
 {
@@ -1008,6 +1035,9 @@ GetShellFolderPath(int folder, nsAString& _retval)
     // sure to null terminate.
     buf[bufLength - 1] = L'\0';
     _retval.SetLength(wcslen(buf));
+#ifdef __NT31_SDK__
+    EnsureLongFileNames(buf);
+#endif
   } else {
     _retval.SetLength(0);
     rv = NS_ERROR_NOT_AVAILABLE;

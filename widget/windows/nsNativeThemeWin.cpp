@@ -1691,7 +1691,7 @@ RENDER_AGAIN:
     DrawThemeBackground(theme, hdc, part, state, &widgetRect, &clipRect);
      if (state == TFS_EDITBORDER_DISABLED) {
       InflateRect(&widgetRect, -1, -1);
-      ::FillRect(hdc, &widgetRect, reinterpret_cast<HBRUSH>(COLOR_BTNFACE+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_BTNFACE));
     }
   }
   else if (aWidgetType == NS_THEME_PROGRESSBAR ||
@@ -3355,7 +3355,7 @@ static void DrawTab(HDC hdc, const RECT& R, int32_t aPosition, bool aSelected,
   }
 
   // Background
-  ::FillRect(hdc, &R, (HBRUSH) (COLOR_3DFACE+1) );
+  ::FillRect(hdc, &R, ::GetSysColorBrush(COLOR_3DFACE) );
 
   // Tab "Top"
   ::DrawEdge(hdc, &topRect, EDGE_RAISED, BF_SOFT | topFlag);
@@ -3475,7 +3475,7 @@ DrawScrollButtonNT3(HDC aDC, const RECT& aRect, uint8_t aWidgetType, UINT aState
   if (memory && index < 0 && ::GetObjectW(bitmap, sizeof(size), &size)) {
     // The button of a drop-down list: a frame with the picture in it.
     HGDIOBJ previous = ::SelectObject(memory, bitmap);
-    ::FillRect(aDC, &aRect, (HBRUSH) (COLOR_WINDOW + 1));
+    ::FillRect(aDC, &aRect, ::GetSysColorBrush(COLOR_WINDOW));
     FrameNT3(aDC, aRect);
     int width = std::min<int>(size.bmWidth, aRect.right - aRect.left - 2);
     int height = std::min<int>(size.bmHeight, aRect.bottom - aRect.top - 2);
@@ -3504,7 +3504,7 @@ static void
 FillNT3(HDC aDC, int aLeft, int aTop, int aRight, int aBottom, int aColor)
 {
   RECT rect = { aLeft, aTop, aRight, aBottom };
-  ::FillRect(aDC, &rect, (HBRUSH) (INT_PTR) (aColor + 1));
+  ::FillRect(aDC, &rect, ::GetSysColorBrush(aColor));
 }
 
 static void
@@ -3527,7 +3527,7 @@ DrawButtonNT3(HDC aDC, const RECT& aRect, bool aDefault, bool aPushed)
   FillNT3(aDC, r.left, r.top + 1, r.left + frame, r.bottom - 1, COLOR_WINDOWFRAME);
   FillNT3(aDC, r.right - frame, r.top + 1, r.right, r.bottom - 1, COLOR_WINDOWFRAME);
   ::InflateRect(&r, -frame, -frame);
-  ::FillRect(aDC, &r, (HBRUSH) (COLOR_BTNFACE + 1));
+  ::FillRect(aDC, &r, ::GetSysColorBrush(COLOR_BTNFACE));
   if (aPushed) {
     FillNT3(aDC, r.left, r.top, r.right, r.top + 1, COLOR_BTNSHADOW);
     FillNT3(aDC, r.left, r.top, r.left + 1, r.bottom, COLOR_BTNSHADOW);
@@ -3581,7 +3581,7 @@ DrawCheckOrRadioNT3(HDC aDC, const RECT& aRect, UINT aState)
 static void
 DrawFieldNT3(HDC aDC, const RECT& aRect, int aColor)
 {
-  ::FillRect(aDC, &aRect, (HBRUSH) (INT_PTR) (aColor + 1));
+  ::FillRect(aDC, &aRect, ::GetSysColorBrush(aColor));
   FrameNT3(aDC, aRect);
 }
 
@@ -3589,7 +3589,7 @@ static void
 DrawTabNT3(HDC aDC, const RECT& aRect, bool aBottom, bool aSelected)
 {
   RECT r = aRect;
-  ::FillRect(aDC, &r, (HBRUSH) (INT_PTR) ((aSelected ? COLOR_WINDOW : COLOR_BTNFACE) + 1));
+  ::FillRect(aDC, &r, ::GetSysColorBrush(aSelected ? COLOR_WINDOW : COLOR_BTNFACE));
   FillNT3(aDC, r.left, r.top, r.left + 1, r.bottom, COLOR_WINDOWFRAME);
   FillNT3(aDC, r.right - 1, r.top, r.right, r.bottom, COLOR_WINDOWFRAME);
   if (aBottom) {
@@ -3609,7 +3609,7 @@ static void
 DrawScrollThumbNT3(HDC aDC, const RECT& aRect)
 {
   RECT inner = aRect;
-  ::FillRect(aDC, &inner, (HBRUSH) (COLOR_BTNFACE + 1));
+  ::FillRect(aDC, &inner, ::GetSysColorBrush(COLOR_BTNFACE));
   FrameNT3(aDC, inner);
   ::InflateRect(&inner, -1, -1);
   ::DrawEdge(aDC, &inner, BDR_RAISEDINNER, BF_RECT);
@@ -3619,20 +3619,20 @@ static void
 DrawScrollTrackNT3(HDC aDC, const RECT& aRect, bool aVertical)
 {
   RECT line = aRect;
-  ::FillRect(aDC, &aRect, (HBRUSH) (COLOR_SCROLLBAR + 1));
+  ::FillRect(aDC, &aRect, ::GetSysColorBrush(COLOR_SCROLLBAR));
   // The lines along the track, as the frame of the arrows.
   if (aVertical) {
     line.right = line.left + 1;
-    ::FillRect(aDC, &line, (HBRUSH) (COLOR_WINDOWFRAME + 1));
+    ::FillRect(aDC, &line, ::GetSysColorBrush(COLOR_WINDOWFRAME));
     line.right = aRect.right;
     line.left = line.right - 1;
   } else {
     line.bottom = line.top + 1;
-    ::FillRect(aDC, &line, (HBRUSH) (COLOR_WINDOWFRAME + 1));
+    ::FillRect(aDC, &line, ::GetSysColorBrush(COLOR_WINDOWFRAME));
     line.bottom = aRect.bottom;
     line.top = line.bottom - 1;
   }
-  ::FillRect(aDC, &line, (HBRUSH) (COLOR_WINDOWFRAME + 1));
+  ::FillRect(aDC, &line, ::GetSysColorBrush(COLOR_WINDOWFRAME));
 }
 #endif
 
@@ -3774,9 +3774,9 @@ RENDER_AGAIN:
       if (IsDisabled(aFrame, eventState) ||
           (aFrame->GetContent()->IsXULElement() &&
            IsReadOnly(aFrame)))
-        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_BTNFACE+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_BTNFACE));
       else
-        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_WINDOW+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_WINDOW));
 
       break;
     }
@@ -3791,7 +3791,7 @@ RENDER_AGAIN:
       ::DrawEdge(hdc, &widgetRect, EDGE_SUNKEN, BF_RECT | BF_ADJUST);
 
       // Fill in window color background
-      ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_WINDOW+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_WINDOW));
 
       break;
     }
@@ -3810,7 +3810,7 @@ RENDER_AGAIN:
       }
 #endif
       ::DrawEdge(hdc, &widgetRect, EDGE_ETCHED, BF_RECT | BF_ADJUST);
-      ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_BTNFACE+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_BTNFACE));
       break;
     // Draw 3D face background controls
     case NS_THEME_PROGRESSBAR:
@@ -3830,11 +3830,11 @@ RENDER_AGAIN:
     case NS_THEME_RESIZERPANEL: {
 #ifdef __NT31_SDK__
       if (HasLookOfNT3() && aWidgetType == NS_THEME_TABPANEL) {
-        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_WINDOW+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_WINDOW));
         break;
       }
 #endif
-      ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_BTNFACE+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_BTNFACE));
 
       break;
     }
@@ -3893,11 +3893,11 @@ RENDER_AGAIN:
       
       if ((color3D != colorScrollbar) && (colorWindow != colorScrollbar))
         // Use solid brush
-        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_SCROLLBAR+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_SCROLLBAR));
       else
       {
         DrawCheckedRect(hdc, widgetRect, COLOR_3DHILIGHT, COLOR_3DFACE,
-                        (HBRUSH) COLOR_SCROLLBAR+1);
+                        ::GetSysColorBrush(COLOR_SCROLLBAR));
       }
       // XXX should invert the part of the track being clicked here
       // but the track is never :active
@@ -3932,7 +3932,7 @@ RENDER_AGAIN:
       break;
     }
     case NS_THEME_PROGRESSCHUNK_VERTICAL:
-      ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_HIGHLIGHT+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
       break;
 
     case NS_THEME_PROGRESSCHUNK: {
@@ -3945,7 +3945,7 @@ RENDER_AGAIN:
 
       nsIContent* content = aFrame->GetContent();
       if (!indeterminate || !content) {
-        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_HIGHLIGHT+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
         break;
       }
 
@@ -3953,7 +3953,7 @@ RENDER_AGAIN:
         CalculateProgressOverlayRect(aFrame, &widgetRect, vertical,
                                      indeterminate, true);
 
-      ::FillRect(hdc, &overlayRect, (HBRUSH) (COLOR_HIGHLIGHT+1));
+      ::FillRect(hdc, &overlayRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
 
       if (!QueueAnimatedContentForRefresh(aFrame->GetContent(), 30)) {
         NS_WARNING("unable to animate progress widget!");
@@ -3980,7 +3980,7 @@ RENDER_AGAIN:
     case NS_THEME_TABPANELS:
 #ifdef __NT31_SDK__
       if (HasLookOfNT3()) {
-        ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_WINDOW+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_WINDOW));
         FillNT3(hdc, widgetRect.left, widgetRect.top, widgetRect.left + 1,
                 widgetRect.bottom, COLOR_WINDOWFRAME);
         FillNT3(hdc, widgetRect.right - 1, widgetRect.top, widgetRect.right,
@@ -3998,7 +3998,7 @@ RENDER_AGAIN:
       break;
     case NS_THEME_MENUPOPUP:
       NS_ASSERTION(nsUXThemeData::sFlatMenus, "Classic menus are styled entirely through CSS");
-      ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_MENU+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_MENU));
       ::FrameRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_BTNSHADOW));
       break;
     case NS_THEME_MENUITEM:
@@ -4009,7 +4009,7 @@ RENDER_AGAIN:
       if (nsUXThemeData::sFlatMenus) {
         // Not disabled and hot/pushed.
         if ((state & (DFCS_HOT | DFCS_PUSHED)) != 0) {
-          ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_MENUHILIGHT+1));
+          ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_MENUHILIGHT));
           ::FrameRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
         }
 #ifdef __NT31_SDK__
@@ -4017,7 +4017,7 @@ RENDER_AGAIN:
         // A selected name in the menu bar has the selection colours.
         if ((state & DFCS_INACTIVE) == 0 &&
             (state & (DFCS_HOT | DFCS_PUSHED)) != 0) {
-          ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_HIGHLIGHT+1));
+          ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
         }
 #endif
       } else {
@@ -4031,7 +4031,7 @@ RENDER_AGAIN:
           }
         } else {
           if ((state & (DFCS_HOT | DFCS_PUSHED)) != 0) {
-            ::FillRect(hdc, &widgetRect, (HBRUSH) (COLOR_HIGHLIGHT+1));
+            ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_HIGHLIGHT));
           }
         }
       }
@@ -4068,14 +4068,14 @@ RENDER_AGAIN:
       widgetRect.bottom = widgetRect.top+1;
 #ifdef __NT31_SDK__
       if (HasLookOfNT3()) {
-        ::FillRect(hdc, &widgetRect, (HBRUSH)(COLOR_WINDOWFRAME+1));
+        ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_WINDOWFRAME));
         break;
       }
 #endif
-      ::FillRect(hdc, &widgetRect, (HBRUSH)(COLOR_3DSHADOW+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_3DSHADOW));
       widgetRect.top++;
       widgetRect.bottom++;
-      ::FillRect(hdc, &widgetRect, (HBRUSH)(COLOR_3DHILIGHT+1));
+      ::FillRect(hdc, &widgetRect, ::GetSysColorBrush(COLOR_3DHILIGHT));
       break;
     }
 
@@ -4086,7 +4086,7 @@ RENDER_AGAIN:
       int32_t offset = GetSystemMetrics(SM_CXFRAME);
 
       // first fill the area to the color of the window background
-      FillRect(hdc, &rect, (HBRUSH)(COLOR_3DFACE+1));
+      FillRect(hdc, &rect, ::GetSysColorBrush(COLOR_3DFACE));
 
       // inset the caption area so it doesn't overflow.
       rect.top += offset;
@@ -4096,9 +4096,9 @@ RENDER_AGAIN:
       SystemParametersInfo(SPI_GETGRADIENTCAPTIONS, 0, &bFlag, 0);
       if (!bFlag) {
         if (state == mozilla::widget::themeconst::FS_ACTIVE)
-          FillRect(hdc, &rect, (HBRUSH)(COLOR_ACTIVECAPTION+1));
+          FillRect(hdc, &rect, ::GetSysColorBrush(COLOR_ACTIVECAPTION));
         else
-          FillRect(hdc, &rect, (HBRUSH)(COLOR_INACTIVECAPTION+1));
+          FillRect(hdc, &rect, ::GetSysColorBrush(COLOR_INACTIVECAPTION));
       } else {
         DWORD startColor, endColor;
         if (state == mozilla::widget::themeconst::FS_ACTIVE) {

@@ -1414,8 +1414,11 @@ _cairo_win32_scaled_font_show_glyphs (void			*abstract_font,
 	RECT r;
 
 	tmp_surface = (cairo_win32_surface_t *)cairo_win32_surface_create_with_dib (CAIRO_FORMAT_ARGB32, width, height);
-	if (tmp_surface->base.status)
-	    return tmp_surface->base.status;
+	if (tmp_surface->base.status) {
+	    /* No DIB sections (Windows NT 3.1): the glyph surfaces instead. */
+	    cairo_surface_destroy (&tmp_surface->base);
+	    return CAIRO_INT_STATUS_UNSUPPORTED;
+	}
 
 	r.left = 0;
 	r.top = 0;
@@ -1598,6 +1601,44 @@ exit1:
     return status;
 }
 
+/* Windows NT 3.1 has no DIB sections: there the surface of a glyph is
+ * its filled outline. */
+static cairo_status_t
+_cairo_win32_scaled_font_init_glyph_surface_from_path (cairo_win32_scaled_font_t *scaled_font,
+                                                       cairo_scaled_glyph_t      *scaled_glyph,
+                                                       int x1, int y1, int width, int height)
+{
+    cairo_path_fixed_t path;
+    cairo_surface_t *image;
+    cairo_status_t status;
+
+    if (scaled_glyph->path == NULL) {
+	status = _cairo_win32_scaled_font_init_glyph_path (scaled_font, scaled_glyph);
+	if (status)
+	    return status;
+    }
+    status = _cairo_path_fixed_init_copy (&path, scaled_glyph->path);
+    if (status)
+	return status;
+    _cairo_path_fixed_translate (&path, _cairo_fixed_from_int (-x1), _cairo_fixed_from_int (-y1));
+
+    image = cairo_image_surface_create (CAIRO_FORMAT_A8, width, height);
+    status = image->status;
+    if (status == CAIRO_STATUS_SUCCESS)
+	status = _cairo_surface_fill (image, CAIRO_OPERATOR_OVER, &_cairo_pattern_white.base, &path,
+				      CAIRO_FILL_RULE_WINDING, 0.1, CAIRO_ANTIALIAS_DEFAULT, NULL);
+    _cairo_path_fixed_fini (&path);
+    if (status) {
+	cairo_surface_destroy (image);
+	return status;
+    }
+
+    cairo_surface_set_device_offset (image, -x1, -y1);
+    _cairo_scaled_glyph_set_surface (scaled_glyph, &scaled_font->base,
+				     (cairo_image_surface_t *) image);
+    return CAIRO_STATUS_SUCCESS;
+}
+
 static cairo_status_t
 _cairo_win32_scaled_font_init_glyph_surface (cairo_win32_scaled_font_t *scaled_font,
                                              cairo_scaled_glyph_t      *scaled_glyph)
@@ -1619,6 +1660,11 @@ _cairo_win32_scaled_font_init_glyph_surface (cairo_win32_scaled_font_t *scaled_f
 
     surface = (cairo_win32_surface_t *)
 	cairo_win32_surface_create_with_dib (CAIRO_FORMAT_RGB24, width, height);
+    if (surface->base.status) {
+	cairo_surface_destroy (&surface->base);
+	return _cairo_win32_scaled_font_init_glyph_surface_from_path (scaled_font, scaled_glyph,
+								      x1, y1, width, height);
+    }
 
     cr = cairo_create (&surface->base);
     cairo_set_source_rgb (cr, 1, 1, 1);

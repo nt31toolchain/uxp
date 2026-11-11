@@ -96,6 +96,7 @@ protected:                                                                    \
   NS_DECL_OWNINGTHREAD                                                        \
 public:
 
+class gfxImageSurface;
 class nsWindow;
 class nsWindowBase;
 struct KeyPair;
@@ -186,6 +187,13 @@ class WinUtils
                                     WPARAM wParam, LPARAM lParam);
 
 public:
+  // Windows NT 3.1 has no DIB sections, which the drawing on a GDI surface
+  // needs: there a window is drawn into memory and then copied to its DC.
+  static bool HasDIBSections();
+  // Copies a 32-bit image to the DC, with rows bottom-up (the only order
+  // of Windows NT 3.1).
+  static void CopyImageToDC(HDC aDC, gfxImageSurface* aImage);
+
   class AutoSystemDpiAware
   {
   public:

@@ -2531,13 +2531,13 @@ struct ConvertImpl<uint64_t, double> {
            uint64_t(d);
   }
 };
-#endif
 
 // C++ doesn't guarantee that exact values are the only ones that will
 // round-trip. In fact, on some platforms, including SPARC, there are pairs of
 // values, a uint64_t and a double, such that neither value is exactly
 // representable in the other type, but they cast to each other.
-#if defined(SPARC) || defined(__powerpc__)
+// clang for Windows defines _MSC_VER also on PowerPC.
+#elif defined(SPARC) || defined(__powerpc__)
 // Simulate x86 overflow behavior
 template<>
 struct ConvertImpl<uint64_t, double> {

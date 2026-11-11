@@ -11,6 +11,10 @@ if CONFIG['GKMEDIAS_SHARED_LIBRARY']:
     USE_LIBS += [
         'nspr',
     ]
+    # gkmedias is a DLL of its own: it needs MOZ_ZLIB_LIBS too.
+    USE_LIBS += [
+        'zlib',
+    ]
 else:
     # media/webrtc/signaling/test/common.build uses the gkmedias library,
     # expecting at least some of what it contains to be linked, but not libxul,
