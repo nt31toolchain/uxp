@@ -492,7 +492,7 @@ WinUtils::NonClientDpiScalingDefWindowProcW(HWND hWnd, UINT msg,
 void
 WinUtils::LogW(const wchar_t *fmt, ...)
 {
-  va_list args = nullptr;
+  va_list args;
   if(!lstrlenW(fmt)) {
     return;
   }
@@ -531,7 +531,7 @@ WinUtils::LogW(const wchar_t *fmt, ...)
 void
 WinUtils::Log(const char *fmt, ...)
 {
-  va_list args = nullptr;
+  va_list args;
   if(!strlen(fmt)) {
     return;
   }

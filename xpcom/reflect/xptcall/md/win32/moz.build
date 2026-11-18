@@ -19,6 +19,12 @@ elif CONFIG['CPU_ARCH'] == 'ppc':
         'xptcinvoke_asm_ppc_nt.s',
         'xptcstubs_asm_ppc_nt.s',
     ]
+elif CONFIG['CPU_ARCH'] == 'Alpha':
+    # Windows NT 3.x (MOZ_NT3_SDK)
+    SOURCES += [
+        'xptcinvoke_alpha_nt.cpp',
+        'xptcstubs_alpha_nt.cpp',
+    ]
 elif CONFIG['TARGET_CPU'] == 'x86_64':
     if CONFIG['GNU_CXX']:
         SOURCES += [

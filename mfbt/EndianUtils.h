@@ -96,6 +96,9 @@
 #  elif defined(_PPC_)
      // Windows NT for PowerPC, little endian.
 #    define MOZ_LITTLE_ENDIAN 1
+#  elif defined(_ALPHA_)
+     // Windows NT for Alpha.
+#    define MOZ_LITTLE_ENDIAN 1
 #  else
 #    error "CPU type is unknown"
 #  endif

@@ -386,10 +386,15 @@ def split_triplet(triplet):
     else:
         die('Unknown CPU type: %s' % cpu)
 
+    bitness = CPU_bitness[canonical_cpu]
+    # Windows NT on Alpha: 32-bit pointers in 64-bit registers.
+    if canonical_cpu == 'Alpha' and canonical_os == 'WINNT':
+        bitness = 32
+
     return namespace(
         alias=triplet,
         cpu=CPU(canonical_cpu),
-        bitness=CPU_bitness[canonical_cpu],
+        bitness=bitness,
         kernel=OS_and_Kernel(canonical_kernel),
         os=OS_and_Kernel(canonical_os),
         endianness=Endianness(endianness),

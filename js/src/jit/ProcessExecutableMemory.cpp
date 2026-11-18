@@ -53,7 +53,7 @@ ComputeRandomAllocationAddress()
 # ifdef HAVE_64BIT_BUILD
     static const uintptr_t base = 0x0000000080000000;
     static const uintptr_t mask = 0x000003ffffff0000;
-# elif defined(_M_IX86) || defined(__i386__) || defined(__MIPSEL__) || defined(__powerpc__)
+# elif defined(_M_IX86) || defined(__i386__) || defined(__MIPSEL__) || defined(__powerpc__) || defined(_M_ALPHA)
     static const uintptr_t base = 0x04000000;
     static const uintptr_t mask = 0x3fff0000;
 # else
