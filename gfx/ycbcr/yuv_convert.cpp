@@ -270,7 +270,13 @@ static void FilterRows_C(uint8_t* ybuf, const uint8_t* y0_ptr, const uint8_t* y1
   } while (ybuf < end);
 }
 
-#ifdef MOZILLA_MAY_SUPPORT_MMX
+// clang 20 and later make the MMX intrinsics of SSE2, which the target of
+// the NT 3.x SDK does not have.
+#if defined(MOZILLA_MAY_SUPPORT_MMX) && !defined(__NT31_SDK__)
+#define YCBCR_FILTER_ROWS_MMX
+#endif
+
+#ifdef YCBCR_FILTER_ROWS_MMX
 void FilterRows_MMX(uint8_t* ybuf, const uint8_t* y0_ptr, const uint8_t* y1_ptr,
                     int source_width, int source_y_fraction);
 #endif
@@ -290,7 +296,7 @@ static inline void FilterRows(uint8_t* ybuf, const uint8_t* y0_ptr,
   }
 #endif
 
-#ifdef MOZILLA_MAY_SUPPORT_MMX
+#ifdef YCBCR_FILTER_ROWS_MMX
   if (mozilla::supports_mmx()) {
     FilterRows_MMX(ybuf, y0_ptr, y1_ptr, source_width, source_y_fraction);
     return;

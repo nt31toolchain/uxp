@@ -1283,9 +1283,10 @@ qcms_transform* qcms_transform_create(
 			    else
 				    transform->transform_fn = qcms_transform_data_rgba_out_lut_sse2;
 
-#if !(defined(_MSC_VER) && defined(_M_AMD64))
+#if !(defined(_MSC_VER) && defined(_M_AMD64)) && !defined(__NT31_SDK__)
                     /* Microsoft Compiler for x64 doesn't support MMX.
-                     * SSE code uses MMX so that we disable on x64 */
+                     * SSE code uses MMX so that we disable on x64.
+                     * clang 20 and later make the MMX intrinsics of SSE2. */
 		    } else
 		    if (sse_version_available() >= 1) {
 			    if (in_type == QCMS_DATA_RGB_8)

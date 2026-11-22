@@ -28,7 +28,7 @@ if CONFIG['INTEL_ARCHITECTURE']:
             SOURCES += [
                 'yuv_convert_mmx.cpp',
             ]
-    else:
+    elif not CONFIG['MOZ_NT3_SDK']:
         SOURCES += ['yuv_convert_mmx.cpp']
         SOURCES['yuv_convert_mmx.cpp'].flags += CONFIG['MMX_FLAGS']
 
