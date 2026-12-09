@@ -1069,6 +1069,14 @@ static int sse_version_available(void)
 			sse_version = 2;
 		else if (d & SSE1_EDX_MASK)
 			sse_version = 1;
+#if defined(__NT31_SDK__) && defined(_M_IX86)
+		/* Windows NT 3.x does not keep the SSE registers of a thread. */
+		{
+			extern int __stdcall nt31_SystemKeepsSSE(void);
+			if (!nt31_SystemKeepsSSE())
+				sse_version = 0;
+		}
+#endif
 	}
 
 	return sse_version;

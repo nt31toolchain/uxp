@@ -212,6 +212,10 @@ LIBYUV_API SAFEBUFFERS int LoongarchCpuCaps(void) {
 }
 #endif
 
+#if defined(__NT31_SDK__) && defined(_M_IX86)
+extern "C" int __stdcall nt31_SystemKeepsSSE(void);
+#endif
+
 static SAFEBUFFERS int GetCpuFlags(void) {
   int cpu_info = 0;
 #if !defined(__pnacl__) && !defined(__CLR_VER) &&                   \
@@ -250,6 +254,12 @@ static SAFEBUFFERS int GetCpuFlags(void) {
       cpu_info |= (cpu_info7[2] & 0x00000100) ? kCpuHasGFNI : 0;
     }
   }
+#if defined(__NT31_SDK__) && defined(_M_IX86)
+  // Windows NT 3.x does not keep the SSE registers of a thread.
+  if (!nt31_SystemKeepsSSE()) {
+    cpu_info = kCpuHasX86;
+  }
+#endif
 #endif
 #if defined(__mips__) && defined(__linux__)
   cpu_info = MipsCpuCaps("/proc/cpuinfo");

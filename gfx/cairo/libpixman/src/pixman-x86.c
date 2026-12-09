@@ -205,6 +205,15 @@ detect_cpu_features (void)
 	}
     }
 
+#if defined(__NT31_SDK__) && defined(_M_IX86)
+    /* Windows NT 3.x does not keep the SSE registers of a thread. */
+    {
+	extern int __stdcall nt31_SystemKeepsSSE (void);
+	if (!nt31_SystemKeepsSSE ())
+	    features &= X86_CMOV;
+    }
+#endif
+
     return features;
 }
 
