@@ -345,7 +345,7 @@ AtomicOperations::isLockfree(int32_t size)
 # elif defined(__NT31_SDK__) && (defined(_M_IX86) || defined(__i386__))
    // No JIT for Windows NT 3.x: the atomic functions of the compiler.
 #  include "jit/x86-shared/AtomicOperations-x86-shared.h"
-# elif defined(__NT31_SDK__) && defined(__mips__)
+# elif defined(__NT31_SDK__) && (defined(__mips__) || defined(__alpha__))
 #  include "jit/mips-shared/AtomicOperations-mips-shared.h"
 # else
 #  include "jit/none/AtomicOperations-none.h" // These MOZ_CRASH() always
